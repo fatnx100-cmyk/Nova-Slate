@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Slate</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+/* Custom app fonts — place the actual font files in a "fonts" folder next to this HTML file */
+@font-face{font-family:'AppFont1';src:url('fonts/all-genders-regular-v4.otf');}
+@font-face{font-family:'AppFont2';src:url('fonts/mikhak-black.otf');}
+@font-face{font-family:'AppFont3';src:url('fonts/khebrat-musamim-bold-new.otf');}
+@font-face{font-family:'AppFont4';src:url('fonts/LamaSans-ExtraBold.otf');}
+@font-face{font-family:'AppFont5';src:url('fonts/Tarif-Bold-trial.otf');}
+@font-face{font-family:'AppFont6';src:url('fonts/khalid-Art-bold.otf');}
+
+body{background:#111;font-family:Arial,sans-serif;color:white;overflow-x:hidden;direction:rtl;transition:background 0.3s,color 0.3s;}
+body.font-size-small{--fs-scale:0.85;}
+body.font-size-medium{--fs-scale:1;}
+body.font-size-large{--fs-scale:1.2;}
+
+.splash{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;overflow:hidden;background-color:#000;transition:opacity .5s ease;}
+.splash-bg{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;z-index:-1;filter:brightness(0.3);opacity:0;transition:opacity 1s ease;}
+.splash img{width:150px;margin-bottom:20px;opacity:0;transition:opacity 1.5s,box-shadow .5s ease;}
+.splash img.glow{box-shadow:0 0 30px 10px rgba(255,111,97,0.7);border-radius:20px;opacity:1;}
+.splash h1{font-size:calc(28px * var(--fs-scale, 1));color:#ff6f61;opacity:0;transition:opacity 2s ease;}
+
+.page{display:none;padding:20px;padding-bottom:100px;opacity:0;transform:translateY(15px);transition:0.3s;}
+.page.active{display:block;opacity:1;transform:translateY(0);}
+
+.bottom-nav{position:fixed;bottom:14px;left:11%;right:11%;width:auto;height:66px;padding:0 6px;background:rgba(0,0,0,0.55);border-radius:999px;display:flex;z-index:500;transition:all 0.3s;}
+.nav-indicator{position:absolute;top:0;left:0;width:calc(25% - 6px);height:calc(100% - 14px);background:rgba(248,108,94,0.35);border:1px solid rgba(248,108,94,0.55);border-radius:999px;transition:left 0.35s cubic-bezier(.4,0,.2,1),top 0.35s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:1;}
+.nav-indicator.vertical{width:60px;height:80px;}
+.nav-item{flex:1;position:relative;z-index:2;text-align:center;color:#999;cursor:pointer;transition:color 0.3s;display:flex;justify-content:center;align-items:center;}
+.nav-item i{font-size:21px;transition:color 0.3s;}
+.nav-item.active{color:rgba(255,255,255,0.95);}
+
+body.app-landscape .bottom-nav{left:auto;right:10px;top:10px;bottom:10px;width:2cm;height:auto;flex-direction:column;border-radius:999px;padding:6px 0;}
+body.app-landscape .page{padding-bottom:20px;padding-left:calc(2cm + 26px);}
+
+.switch{position:relative;display:inline-block;width:40px;height:20px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#444;transition:.4s;border-radius:20px;}
+.slider:before{position:absolute;content:"";height:16px;width:16px;right:2px;bottom:2px;background-color:white;transition:.4s;border-radius:50%;}
+input:checked + .slider{background-color:#F86C5E;}
+input:checked + .slider:before{transform:translateX(-20px);}
+
+.popup,.video-popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:999;}
+.popup-box,.video-box{background:#1a1a1a;padding:20px;border-radius:15px;width:90%;max-width:420px;max-height:85vh;overflow-y:auto;}
+.popup-box h3,.video-box h3{text-align:center;margin-bottom:15px;color:#F86C5E;font-size:calc(1.17em * var(--fs-scale, 1));}
+.option,.video-option{padding:12px 0;border-bottom:1px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.option:hover,.video-option:hover{background:#222;border-radius:8px;}
+.close-video{margin-top:15px;width:100%;padding:10px;border:none;background:#F86C5E;color:white;border-radius:8px;cursor:pointer;}
+
+.search-bar{display:flex;margin-bottom:15px;gap:10px;}
+.search-bar input{flex:1;padding:10px;border-radius:8px;border:none;background:#222;color:white;}
+.search-bar button{padding:10px 15px;border:none;border-radius:8px;background:#F86C5E;color:white;cursor:pointer;}
+.search-results{margin-top:10px;color:#ccc;}
+
+
+.drama-cards{display:flex;gap:10px;margin-top:10px;overflow-x:auto;padding-bottom:4px;}
+.drama-cards::-webkit-scrollbar{display:none;}
+.dcard{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;flex-shrink:0;width:140px;}
+.dcard img{width:100%;height:200px;object-fit:cover;display:block;}
+.dcard-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:bold;padding:3px 7px;border-radius:6px;}
+.dcard-top10{position:absolute;top:8px;right:8px;background:rgba(248,108,94,0.9);color:#fff;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;}
+.dcard-name{padding:8px 4px 4px;font-size:calc(13px * var(--fs-scale, 1));color:#fff;font-weight:bold;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-top:22px;margin-bottom:6px;}
+.section-title{font-size:calc(16px * var(--fs-scale, 1));font-weight:bold;color:#fff;}
+.section-viewall{font-size:calc(13px * var(--fs-scale, 1));color:#F86C5E;cursor:pointer;}
+
+.sg{background:#1e1e1e;border-radius:16px;margin-bottom:16px;overflow:hidden;}
+.sr{display:flex;align-items:center;padding:14px 14px;gap:13px;cursor:pointer;position:relative;}
+.sr:not(:last-child)::after{content:'';position:absolute;bottom:0;right:56px;left:0;height:1px;background:#2d2d2d;}
+.sri{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:rgba(255,255,255,0.85);}
+.srl{flex:1;font-size:calc(15px * var(--fs-scale, 1));color:#fff;}
+.srv{font-size:calc(13px * var(--fs-scale, 1));color:#888;margin-left:4px;}
+.src{color:#aaa;font-size:12px;}
+.settings-title{font-size:calc(13px * var(--fs-scale, 1));color:#888;font-weight:bold;margin:22px 6px 8px;}
+
+.devicetype-cards{display:flex;gap:14px;margin-bottom:6px;}
+.devicetype-card{flex:1;background:#181818;border:2px solid #262626;border-radius:18px;padding:26px 10px;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;transition:0.2s;}
+.devicetype-card i{font-size:32px;color:#777;transition:0.2s;}
+.devicetype-card span{font-size:calc(15px * var(--fs-scale, 1));font-weight:bold;color:#999;transition:0.2s;}
+.devicetype-card.selected{background:rgba(248,108,94,0.12);border-color:#F86C5E;}
+.devicetype-card.selected i,.devicetype-card.selected span{color:#F86C5E;}
+
+
+
+.acc-login-btn{background:#1e1e1e;border-radius:14px;padding:16px;text-align:center;font-size:calc(16px * var(--fs-scale, 1));font-weight:bold;color:#F86C5E;cursor:pointer;margin-bottom:16px;}
+.acc-group{background:#1e1e1e;border-radius:16px;margin-bottom:16px;overflow:hidden;}
+.acc-row{display:flex;align-items:center;padding:15px 16px;gap:14px;cursor:pointer;position:relative;}
+.acc-row:not(:last-child)::after{content:'';position:absolute;bottom:0;right:56px;left:0;height:1px;background:#2d2d2d;}
+.acc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0;}
+.acc-label{flex:1;font-size:calc(15px * var(--fs-scale, 1));color:#fff;}
+.acc-arrow{color:#aaa;font-size:12px;}
+.acc-2col{display:flex;gap:0;}
+.acc-2item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;cursor:pointer;}
+.acc-2item:first-child{border-left:1px solid #2d2d2d;}
+.acc-2icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;}
+.acc-2label{font-size:calc(13px * var(--fs-scale, 1));color:#fff;}
+
+.server-bar{display:flex;margin-top:15px;border-radius:12px;overflow:hidden;background:#1e1e1e;height:50px;}
+.server-select{flex:3;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border-left:1px solid #333;font-size:calc(13px * var(--fs-scale, 1));color:#fff;}
+.part-select{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;}
+.ep-list{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+.ep-row{display:flex;align-items:center;gap:12px;background:#1a1a1a;border-radius:12px;padding:10px;cursor:pointer;}
+.ep-thumb{width:70px;height:50px;border-radius:8px;object-fit:cover;flex-shrink:0;}
+.ep-info{flex:1;display:flex;flex-direction:column;gap:4px;}
+.ep-title{font-size:calc(13px * var(--fs-scale, 1));color:#fff;font-weight:bold;}
+.ep-num{font-size:calc(12px * var(--fs-scale, 1));color:#aaa;}
+.ep-dl-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.7);font-size:13px;flex-shrink:0;}
+
+.server-sheet-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:998;display:none;}
+.server-sheet{position:fixed;bottom:0;left:0;width:100%;background:#1a1a1a;border-radius:20px 20px 0 0;z-index:999;padding:20px;transform:translateY(100%);transition:transform 0.3s ease;display:block;}
+.server-sheet.open{transform:translateY(0);}
+.server-sheet-title{text-align:center;font-size:calc(16px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin-bottom:18px;}
+.server-option{padding:15px;border-bottom:1px solid #2a2a2a;cursor:pointer;font-size:calc(15px * var(--fs-scale, 1));color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.server-option:last-child{border-bottom:none;}
+.server-check{color:transparent;font-size:16px;}
+
+/* ===== QUALITY PICKER POPUP ===== */
+#qualityPickerOverlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.75);
+  display:none;align-items:flex-end;justify-content:center;
+  z-index:1100;
+}
+#qualityPickerOverlay.open{display:flex;}
+.quality-sheet{
+  width:100%;background:#1a1a1a;
+  border-radius:22px 22px 0 0;
+  padding:20px 20px 30px;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.quality-sheet-title{
+  text-align:center;font-size:calc(16px * var(--fs-scale, 1));font-weight:bold;color:#fff;
+  margin-bottom:6px;
+}
+.quality-sheet-sub{text-align:center;font-size:calc(13px * var(--fs-scale, 1));color:#888;margin-bottom:18px;}
+.quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+.q-btn{
+  background:#252525;border:2px solid #333;border-radius:12px;
+  padding:14px 8px;text-align:center;cursor:pointer;transition:0.2s;
+  font-size:calc(14px * var(--fs-scale, 1));font-weight:bold;color:#ccc;
+}
+.q-btn:hover,.q-btn.selected{background:#F86C5E;border-color:#F86C5E;color:#fff;}
+.q-btn span{display:block;font-size:calc(10px * var(--fs-scale, 1));color:inherit;opacity:0.75;margin-top:3px;font-weight:normal;}
+.quality-cancel{
+  width:100%;padding:13px;margin-top:10px;border:none;
+  background:#252525;color:#aaa;border-radius:12px;cursor:pointer;font-size:calc(15px * var(--fs-scale, 1));
+}
+
+/* ===== VIDEO PLAYER PAGE ===== */
+#videoPlayerPage{
+  display:none;
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:#000;z-index:2000;
+  flex-direction:column;
+}
+#videoPlayerPage.open{display:flex;}
+
+.vp-video-area{
+  flex:1;position:relative;background:#000;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+/* fake video placeholder */
+.vp-placeholder{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  color:#333;font-size:14px;flex-direction:column;gap:8px;
+}
+
+/* top bar */
+.vp-topbar{
+  position:absolute;top:0;left:0;right:0;
+  padding:14px 16px 10px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.7) 0%,transparent 100%);
+  z-index:10;
+  transition:opacity 0.3s;
+}
+.vp-back{font-size:22px;color:#fff;cursor:pointer;flex-shrink:0;}
+.vp-title-area{flex:1;}
+.vp-series-name{font-size:calc(15px * var(--fs-scale, 1));font-weight:bold;color:#fff;line-height:1.2;}
+.vp-ep-label{font-size:calc(12px * var(--fs-scale, 1));color:#bbb;margin-top:2px;}
+.vp-quality-badge{
+  background:#F86C5E;color:#fff;font-size:calc(12px * var(--fs-scale, 1));font-weight:bold;
+  padding:4px 10px;border-radius:20px;cursor:pointer;flex-shrink:0;
+}
+.vp-live-badge{
+  background:rgba(248,108,94,0.15);border:1px solid #F86C5E;
+  color:#F86C5E;font-size:11px;font-weight:bold;
+  padding:3px 8px;border-radius:20px;
+  display:flex;align-items:center;gap:4px;flex-shrink:0;
+}
+.vp-live-dot{width:6px;height:6px;border-radius:50%;background:#F86C5E;animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* center controls */
+.vp-center-controls{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:32px;
+  z-index:10;transition:opacity 0.3s;
+}
+.vp-ctrl-btn{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:22px;color:#fff;
+  border:none;
+  transition:background 0.2s,transform 0.15s;
+  position:relative;
+}
+.vp-ctrl-btn:active{transform:scale(0.9);}
+.vp-ctrl-btn.play-btn{
+  width:68px;height:68px;font-size:28px;
+  background:rgba(248,108,94,0.9);
+}
+.vp-ctrl-btn .seek-label{
+  position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);
+  font-size:calc(10px * var(--fs-scale, 1));color:rgba(255,255,255,0.7);white-space:nowrap;
+}
+
+/* bottom controls */
+.vp-bottombar{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:0 16px 16px;
+  background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 100%);
+  z-index:10;transition:opacity 0.3s;
+}
+/* progress bar */
+.vp-progress-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.vp-time{font-size:calc(12px * var(--fs-scale, 1));color:#bbb;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.vp-progress{
+  flex:1;height:4px;background:rgba(255,255,255,0.2);
+  border-radius:4px;position:relative;cursor:pointer;
+}
+.vp-progress-fill{
+  height:100%;background:#F86C5E;border-radius:4px;
+  width:0%;transition:width 0.5s linear;
+}
+.vp-progress-dot{
+  width:14px;height:14px;border-radius:50%;background:#F86C5E;
+  position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);
+}
+/* bottom icons row */
+.vp-icons-row{display:flex;align-items:center;justify-content:center;gap:28px;}
+.vp-icon-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;color:rgba(255,255,255,0.8);font-size:22px;
+  background:none;border:none;
+}
+.vp-icon-btn span{font-size:calc(10px * var(--fs-scale, 1));color:rgba(255,255,255,0.55);}
+
+/* ===== MOVIES PAGE ===== */
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px;}
+.movie-grid .dcard{width:auto;}
+.movie-grid .dcard img{height:auto;aspect-ratio:2/3;}
+
+.quick-boxes{display:flex;gap:12px;margin-top:15px;}
+.qbox{flex:1;background:#1e1e1e;border-radius:14px;padding:18px 15px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;}
+
+/* ===== PROFILE (الحساب) ===== */
+#account{background:linear-gradient(180deg,rgba(248,108,94,0.22) 0,rgba(17,17,17,0) 360px);}
+.prof-top{display:flex;direction:ltr;align-items:center;gap:24px;padding:6px 8px;font-size:22px;color:#fff;}
+.prof-top i{cursor:pointer;}
+.prof-head{position:relative;text-align:center;margin:30px 0 26px;}
+.prof-avatar{width:112px;height:112px;border-radius:50%;background:#2e2e2e;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;color:#fff;overflow:hidden;}
+.prof-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.prof-cam{position:absolute;left:4px;top:28px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;cursor:pointer;}
+.prof-name{font-size:calc(30px * var(--fs-scale, 1));font-weight:bold;color:#fff;line-height:1.3;}
+.prof-user{display:inline-block;font-size:calc(13px * var(--fs-scale, 1));color:#F86C5E;margin-top:4px;direction:ltr;cursor:pointer;}
+.prof-bio{font-size:calc(14px * var(--fs-scale, 1));color:#bbb;margin-top:10px;line-height:1.8;padding:0 24px;white-space:pre-wrap;}
+.prof-link{display:inline-block;margin-top:8px;font-size:calc(13px * var(--fs-scale, 1));color:#F86C5E;direction:ltr;text-decoration:none;}
+.logged-out .prof-cam,.logged-out #profDots{display:none;}
+.msg-row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;position:relative;}
+.msg-row:not(:last-child)::after{content:'';position:absolute;bottom:0;right:72px;left:0;height:1px;background:#2d2d2d;}
+.msg-av{width:46px;height:46px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;overflow:hidden;flex-shrink:0;}
+.msg-av img{width:100%;height:100%;object-fit:cover;}
+.msg-name{flex:1;color:#fff;font-weight:bold;font-size:calc(15px * var(--fs-scale, 1));}
+.msg-badge{min-width:24px;height:24px;border-radius:12px;background:#F86C5E;color:#fff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:0 7px;}
+
+/* ===== CHAT ===== */
+.msg-new{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 14px;padding:12px;border-radius:12px;background:#F86C5E;color:#fff;font-weight:bold;cursor:pointer;font-size:calc(14px * var(--fs-scale, 1));}
+.msg-last{display:block;color:#888;font-size:calc(12px * var(--fs-scale, 1));font-weight:normal;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;}
+.chat-wrap{position:fixed;top:0;left:0;right:0;height:100vh;display:flex;flex-direction:column;background:#111;z-index:50;}
+.chat-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#1a1a1a;border-bottom:1px solid #2a2a2a;flex-shrink:0;}
+.chat-head .back{font-size:20px;color:#fff;cursor:pointer;padding:6px;}
+.chat-head .msg-av{width:40px;height:40px;}
+.chat-title{color:#fff;font-weight:bold;font-size:calc(16px * var(--fs-scale, 1));}
+.chat-sub{color:#888;font-size:12px;direction:ltr;text-align:right;}
+.chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;}
+.bub{max-width:78%;padding:9px 13px;border-radius:16px;font-size:calc(15px * var(--fs-scale, 1));line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+.bub.me{align-self:flex-start;background:#F86C5E;color:#fff;border-bottom-right-radius:4px;}
+.bub.them{align-self:flex-end;background:#262626;color:#fff;border-bottom-left-radius:4px;}
+.bub small{display:block;font-size:10px;opacity:.65;margin-top:3px;}
+.chat-empty{margin:auto;color:#666;font-size:14px;text-align:center;}
+.chat-bar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;background:#1a1a1a;border-top:1px solid #2a2a2a;flex-shrink:0;}
+.chat-bar textarea{flex:1;resize:none;border:none;outline:none;background:#262626;color:#fff;border-radius:20px;padding:11px 16px;font-family:inherit;font-size:calc(15px * var(--fs-scale, 1));max-height:120px;-webkit-user-select:text;user-select:text;}
+.chat-send{width:44px;height:44px;border-radius:50%;background:#F86C5E;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.chat-send i{transform:scaleX(-1);}
+.nm-res{display:flex;align-items:center;gap:12px;background:#222;border-radius:12px;padding:10px;margin-top:12px;}
+.nm-res .msg-name small{display:block;color:#888;font-weight:normal;direction:ltr;text-align:right;}
+.nm-go{background:#F86C5E;color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;}
+.ep-field{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:none;background:#222;color:#fff;box-sizing:border-box;font-size:calc(14px * var(--fs-scale, 1));-webkit-user-select:text;user-select:text;font-family:inherit;}
+
+/* ===== HERO SLIDER ===== */
+.hero{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,#1b1b1b 30%,#262626 50%,#1b1b1b 70%);background-size:200% 100%;animation:heroShine 1.4s linear infinite;margin-bottom:34px;}
+.hero.ready{animation:none;background:#1b1b1b;}
+@keyframes heroShine{to{background-position:-200% 0;}}
+.hero-track{display:flex;direction:ltr;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+.hero-slide{position:relative;min-width:100%;height:100%;cursor:pointer;direction:rtl;}
+.hero-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.88) 0%,rgba(0,0,0,0.35) 45%,rgba(0,0,0,0) 70%);}
+.hero-info{position:absolute;right:16px;left:16px;bottom:30px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.hero-tag{background:#F86C5E;color:#fff;font-size:calc(11px * var(--fs-scale, 1));font-weight:bold;padding:3px 10px;border-radius:10px;}
+.hero-title{font-size:calc(20px * var(--fs-scale, 1));font-weight:bold;color:#fff;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,0.6);}
+.hero-meta{font-size:calc(12px * var(--fs-scale, 1));color:#ddd;}
+.hero-dots{direction:ltr;position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;}
+.hero-dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,0.4);transition:width .3s,background .3s;}
+.hero-dot.active{width:20px;background:#F86C5E;}
+.sec-block{margin-bottom:26px;}
+.sec-block .section-header{margin-bottom:10px;}
+.sec-loading{color:#666;font-size:calc(13px * var(--fs-scale, 1));padding:30px 4px;}
+.dcard-fav{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.65);color:#F86C5E;display:flex;align-items:center;justify-content:center;font-size:13px;}
+
+/* ===== SEARCH BAR ===== */
+.sbar{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;margin-bottom:16px;background:#1e1e1e;border:1.5px solid #2a2a2a;border-radius:26px;transition:border-color .2s,box-shadow .2s;}
+.sbar:focus-within{border-color:#F86C5E;box-shadow:0 0 0 3px rgba(248,108,94,0.15);}
+.sbar-ic{color:#F86C5E;font-size:16px;cursor:pointer;}
+.sbar input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:calc(14px * var(--fs-scale, 1));-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none;}
+.sbar input::placeholder{color:#777;}
+.sbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none;}
+.sbar-clear{color:#666;font-size:16px;cursor:pointer;display:none;}
+.sbar.has-text .sbar-clear{display:block;}
+.empty-state{text-align:center;padding:50px 20px;color:#666;}
+.empty-state i{font-size:46px;color:#333;margin-bottom:14px;}
+.empty-state p{font-size:calc(14px * var(--fs-scale, 1));line-height:1.8;}
+
+/* ===== SETTINGS EXTRAS ===== */
+.srt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
+.srd{font-size:calc(12px * var(--fs-scale, 1));color:#888;line-height:1.5;}
+.font-pill{background:rgba(248,108,94,0.15);color:#F86C5E;font-weight:bold;font-size:calc(12px * var(--fs-scale, 1));padding:6px 12px;border-radius:14px;white-space:nowrap;}
+
+/* ===== DEVICE LINK PAGE ===== */
+.dl-head{display:flex;align-items:center;margin-bottom:22px;}
+.dl-head h2{font-size:calc(24px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin:0;}
+.dl-back{margin-right:auto;font-size:20px;color:#fff;cursor:pointer;padding:6px;}
+.dl-squares{display:flex;gap:12px;}
+.dl-sq-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.dl-sq{width:100%;aspect-ratio:1/1;background:#1e1e1e;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#F86C5E;}
+.dl-sq-name{font-size:calc(13px * var(--fs-scale, 1));color:#ccc;font-weight:bold;}
+.dl-text{font-size:calc(13px * var(--fs-scale, 1));color:#aaa;line-height:1.9;margin-top:18px;}
+.dl-bigbox{background:#1e1e1e;border-radius:18px;padding:18px;margin-top:16px;font-size:calc(13px * var(--fs-scale, 1));color:#ccc;line-height:1.9;min-height:140px;}
+.dl-search{display:flex;gap:10px;margin-top:18px;align-items:center;}
+.dl-input-wrap{flex:1;display:flex;align-items:center;gap:10px;background:#1e1e1e;border-radius:26px;padding:0 16px;height:50px;}
+.dl-input-wrap i{color:#777;font-size:15px;}
+.dl-input-wrap input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:calc(14px * var(--fs-scale, 1));letter-spacing:2px;-webkit-user-select:text;user-select:text;}
+.dl-input-wrap input::placeholder{letter-spacing:0;color:#777;}
+.dl-link-btn{height:50px;padding:0 22px;border-radius:26px;border:2px solid #F86C5E;background:transparent;color:#F86C5E;font-weight:bold;font-size:calc(15px * var(--fs-scale, 1));cursor:pointer;transition:0.2s;}
+.dl-link-btn.ready{background:#F86C5E;color:#fff;}
+.dl-create{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1e1e1e;border-radius:14px;padding:14px;color:#fff;font-weight:bold;font-size:calc(14px * var(--fs-scale, 1));cursor:pointer;}
+.dl-create small{color:#F86C5E;font-weight:normal;font-size:calc(12px * var(--fs-scale, 1));}
+.dl-devices{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.dl-dev{display:flex;align-items:center;gap:12px;background:#1e1e1e;border:2px solid #2a2a2a;border-radius:14px;padding:14px 16px;color:#ccc;font-size:calc(14px * var(--fs-scale, 1));font-weight:bold;cursor:pointer;transition:0.2s;}
+.dl-dev i{font-size:20px;}
+.dl-dev.selected{background:#F86C5E;border-color:#F86C5E;color:#fff;}
+.dl-dev .dl-state{margin-right:auto;font-size:calc(12px * var(--fs-scale, 1));font-weight:normal;opacity:0.9;}
+.dl-unlink{margin-top:12px;text-align:center;color:#ff6b6b;font-size:calc(13px * var(--fs-scale, 1));cursor:pointer;padding:8px;}
+
+/* ===== CAST RECEIVER (الشاشة المستقبلة) ===== */
+.cast-recv{position:fixed;inset:0;background:#000;z-index:6000;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;direction:rtl;}
+.cast-recv.open{display:flex;}
+.cast-recv-wait{font-size:calc(22px * var(--fs-scale, 1));color:#bbb;}
+.cast-recv-view{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;}
+.cast-recv-view .crv-title{font-size:calc(28px * var(--fs-scale, 1));font-weight:bold;}
+.cast-recv-view .crv-ep{font-size:calc(16px * var(--fs-scale, 1));color:#bbb;}
+.cast-recv-view .crv-q{background:#F86C5E;padding:3px 12px;border-radius:6px;font-size:calc(13px * var(--fs-scale, 1));font-weight:bold;}
+.crv-bar{width:min(560px,80%);height:5px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden;margin-top:18px;direction:ltr;}
+.crv-fill{height:100%;width:0;background:#F86C5E;}
+.crv-time{font-size:calc(13px * var(--fs-scale, 1));color:#bbb;direction:ltr;}
+.cast-recv-exit{position:absolute;top:14px;left:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="splash-bg" id="splash-bg"></div>
+  <img id="logo" src="https://iili.io/FyerFou.png" alt="Logo"/>
+  <h1 id="splashText">Nova Slate</h1>
+</div>
+
+<div id="home" class="page active">
+  <div class="sbar">
+    <i class="fas fa-search sbar-ic" onclick="submitSearch(document.getElementById('homeSearch'),'all')"></i>
+    <input type="search" id="homeSearch" placeholder="ابحث عن مسلسل أو فيلم..." enterkeyhint="search" autocomplete="off" oninput="sbarToggle(this)" onkeydown="if(event.key==='Enter')submitSearch(this,'all')">
+    <i class="fas fa-times-circle sbar-clear" onclick="sbarClear(this)"></i>
+  </div>
+  <div class="hero" id="homeHero" style="margin-bottom:0;"></div>
+
+  <div class="quick-boxes">
+    <div class="qbox" onclick="showPage('history')">
+      <i class="fas fa-clock" style="font-size:28px;color:#F86C5E;"></i>
+      <span style="font-size:calc(14px * var(--fs-scale, 1));color:#fff;">سجل المشاهدة</span>
+    </div>
+    <div class="qbox" onclick="showPage('downloads')">
+      <i class="fas fa-download" style="font-size:28px;color:#F86C5E;"></i>
+      <span style="font-size:calc(14px * var(--fs-scale, 1));color:#fff;">التحميل</span>
+    </div>
+  </div>
+
+  <div class="quick-boxes" style="margin-top:12px;margin-bottom:30px;">
+    <div class="qbox" onclick="showPage('stories')">
+      <i class="fas fa-book-open" style="font-size:28px;color:#F86C5E;"></i>
+      <span style="font-size:calc(14px * var(--fs-scale, 1));color:#fff;text-align:center;">قصص خاصة من التطبيق</span>
+    </div>
+  </div>
+
+  <div id="homeSections"></div>
+</div>
+
+<div id="movies" class="page">
+  <div class="sbar">
+    <i class="fas fa-search sbar-ic" onclick="submitSearch(document.getElementById('moviesSearch'),'movie')"></i>
+    <input type="search" id="moviesSearch" placeholder="ابحث عن فيلم..." enterkeyhint="search" autocomplete="off" oninput="sbarToggle(this)" onkeydown="if(event.key==='Enter')submitSearch(this,'movie')">
+    <i class="fas fa-times-circle sbar-clear" onclick="sbarClear(this)"></i>
+  </div>
+  <div class="hero" id="movieHero"></div>
+  <div id="movieSections"></div>
+</div>
+
+<div id="explore" class="page">
+  <div class="dl-head">
+    <h2>نتائج البحث</h2>
+    <i class="fas fa-chevron-left dl-back" onclick="closeSearch()"></i>
+  </div>
+  <div class="sbar">
+    <i class="fas fa-search sbar-ic" onclick="searchExplore()"></i>
+    <input type="search" id="exploreSearch" placeholder="ابحث عن مسلسل أو فيلم..." enterkeyhint="search" autocomplete="off" oninput="sbarToggle(this)" onkeydown="if(event.key==='Enter')searchExplore()">
+    <i class="fas fa-times-circle sbar-clear" onclick="sbarClear(this)"></i>
+  </div>
+  <div id="searchResults" class="search-results"></div>
+</div>
+
+<div id="stories" class="page">
+  <div class="dl-head">
+    <h2>قصص خاصة من التطبيق</h2>
+    <i class="fas fa-chevron-left dl-back" onclick="showPage('home')"></i>
+  </div>
+  <div class="sbar">
+    <i class="fas fa-search sbar-ic"></i>
+    <input type="search" id="storiesSearch" placeholder="ابحث في الفيديوهات..." enterkeyhint="search" autocomplete="off" oninput="sbarToggle(this);renderStories()">
+    <i class="fas fa-times-circle sbar-clear" onclick="sbarClear(this);renderStories()"></i>
+  </div>
+  <div class="movie-grid" id="storiesGrid"></div>
+</div>
+
+<div id="matches" class="page">
+  <div class="dl-head"><h2>المباريات</h2></div>
+  <div class="empty-state">
+    <i class="fas fa-futbol"></i>
+    <p>لا توجد مباريات حالياً<br>سيتم عرض المباريات هنا قريباً</p>
+  </div>
+</div>
+
+<div id="account" class="page logged-out">
+  <div class="prof-top">
+    <i class="fas fa-ellipsis-h" id="profDots" onclick="openEditProfile()"></i>
+    <i class="fas fa-bell" onclick="showPage('notifications')"></i>
+  </div>
+  <div class="prof-head">
+    <div class="prof-cam" onclick="pickProfilePhoto()"><i class="fas fa-camera"></i></div>
+    <div id="accountProfileView"></div>
+  </div>
+  <div class="acc-group">
+    <div class="acc-2col">
+      <div class="acc-2item" onclick="showPage('favorites')">
+        <div class="acc-2icon" style="background:#e74c3c;"><i class="fas fa-heart"></i></div>
+        <span class="acc-2label">المفضلة</span>
+      </div>
+      <div class="acc-2item" onclick="shareApp()">
+        <div class="acc-2icon" style="background:#2980b9;"><i class="fas fa-share-alt"></i></div>
+        <span class="acc-2label">مشاركة التطبيق</span>
+      </div>
+    </div>
+  </div>
+  <div class="acc-group">
+    <div class="acc-row" onclick="showPage('settings')">
+      <div class="acc-icon" style="background:#636366;"><i class="fas fa-cog"></i></div>
+      <span class="acc-label">الإعدادات</span>
+      <i class="fas fa-chevron-left acc-arrow"></i>
+    </div>
+  </div>
+
+  <div class="settings-title">الرسائل</div>
+  <div class="acc-group" id="msgList"></div>
+</div>
+
+<div id="notifications" class="page">
+  <div class="dl-head">
+    <h2>الإشعارات</h2>
+    <i class="fas fa-chevron-left dl-back" onclick="showPage('account')"></i>
+  </div>
+  <div class="empty-state"><i class="fas fa-bell"></i><p>لا توجد إشعارات حالياً</p></div>
+</div>
+
+
+<div id="chat" class="page">
+  <div class="chat-wrap" id="chatWrap">
+    <div class="chat-head">
+      <i class="fas fa-chevron-right back" onclick="closeChat()"></i>
+      <div class="msg-av" id="chatAv"></div>
+      <div><div class="chat-title" id="chatName"></div><div class="chat-sub" id="chatUser"></div></div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-bar">
+      <textarea id="chatInput" rows="1" placeholder="اكتب رسالة..." maxlength="2000" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <div class="chat-send" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></div>
+    </div>
+  </div>
+</div>
+
+<div id="newMsgModal" class="video-popup">
+  <div class="video-box">
+    <h3>رسالة جديدة</h3>
+    <input type="text" id="nmUser" class="ep-field" placeholder="اسم المستخدم" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left;margin-bottom:0;" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')" onkeydown="if(event.key==='Enter')searchNewMsgUser()">
+    <button class="close-video" onclick="searchNewMsgUser()" style="background:#F86C5E;">بحث</button>
+    <div id="nmResult"></div>
+    <button class="close-video" onclick="closeNewMsg()" style="background:#252525;color:#aaa;margin-top:8px;">إغلاق</button>
+  </div>
+</div>
+
+<input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="onProfilePhoto(event)">
+
+<div id="settings" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <i class="fas fa-chevron-right" onclick="showPage('account')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:calc(24px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin:0;">الإعدادات</h2>
+  </div>
+
+  <div class="settings-title" style="margin-top:0;">العامة</div>
+  <div class="sg">
+    <div class="sr" onclick="openLanguageSettings()">
+      <div class="sri"><i class="fas fa-globe"></i></div>
+      <span class="srl">لغة التطبيق</span>
+      <span class="srv" id="appLangLabel">العربية</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+    <div class="sr">
+      <div class="sri"><i class="fas fa-child"></i></div>
+      <div class="srt">
+        <span class="srl">وضع العائلة</span>
+        <span class="srd">إخفاء المحتوى غير المناسب</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="familyToggle" onchange="toggleFamilyMode(this)"><span class="slider round"></span></label>
+    </div>
+    <div class="sr">
+      <div class="sri"><i class="fas fa-futbol"></i></div>
+      <div class="srt">
+        <span class="srl">تذكير المباريات</span>
+        <span class="srd">إشعار قبل المباراة بـ15 دقيقة</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="matchToggle" onchange="toggleMatchReminder(this)"><span class="slider round"></span></label>
+    </div>
+    <div class="sr" onclick="openClearStorage()">
+      <div class="sri"><i class="fas fa-broom"></i></div>
+      <span class="srl">مسح التخزين المؤقت</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+  </div>
+
+  <div class="settings-title">المظهر</div>
+  <div class="sg">
+    <div class="sr" onclick="toggleAppFont()">
+      <div class="sri"><i class="fas fa-font"></i></div>
+      <span class="srl">الخط</span>
+      <span class="font-pill" id="fontModeLabel">الخط الافتراضي</span>
+    </div>
+    <div class="sr" onclick="cycleFontSize()">
+      <div class="sri"><i class="fas fa-text-height"></i></div>
+      <span class="srl">حجم الخط</span>
+      <span class="srv" id="fontSizeLabel" style="color:#F86C5E;font-weight:bold;">متوسط</span>
+    </div>
+    <div class="sr" onclick="openDeviceTypeSettings()">
+      <div class="sri"><i class="fas fa-mobile-alt"></i></div>
+      <span class="srl">وضع الشاشة</span>
+      <span class="srv" id="deviceTypeLabel">هاتف</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+  </div>
+
+  <div class="settings-title">الإشعارات</div>
+  <div class="sg">
+    <div class="sr">
+      <div class="sri" style="font-size:20px;"><i class="fas fa-bell"></i></div>
+      <span class="srl">الإشعارات</span>
+      <label class="switch"><input type="checkbox" id="notifToggle" onchange="toggleNotifications(this)"><span class="slider round"></span></label>
+    </div>
+    <div class="sr">
+      <div class="sri"><i class="fas fa-bell-slash"></i></div>
+      <span class="srl">عدم الإزعاج أثناء المشاهدة</span>
+      <label class="switch"><input type="checkbox" id="dndToggle" onchange="toggleDoNotDisturb(this)"><span class="slider round"></span></label>
+    </div>
+    <div class="sr">
+      <div class="sri"><i class="fas fa-clock"></i></div>
+      <span class="srl">تذكير بإكمال الفيديو</span>
+      <label class="switch"><input type="checkbox" id="reminderToggle" onchange="toggleReminder(this)"><span class="slider round"></span></label>
+    </div>
+  </div>
+
+  <div class="settings-title">التشغيل والأجهزة</div>
+  <div class="sg">
+    <div class="sr" onclick="openVideoSettings()">
+      <div class="sri"><i class="fas fa-tv"></i></div>
+      <span class="srl">تشغيل الفيديو</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+    <div class="sr" onclick="showPage('deviceLink')">
+      <div class="sri"><i class="fas fa-link"></i></div>
+      <span class="srl">ربط الأجهزة</span>
+      <span class="srv" id="linkStatusLabel"></span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+  </div>
+
+  <div class="settings-title">الحساب</div>
+  <div class="sg">
+    <div class="sr" onclick="openEditProfile()">
+      <div class="sri"><i class="fas fa-user-edit"></i></div>
+      <span class="srl">تعديل الملف الشخصي</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+  </div>
+
+  <div class="settings-title">المعلومات</div>
+  <div class="sg">
+    <div class="sr" onclick="contactUs()">
+      <div class="sri"><i class="fas fa-envelope"></i></div>
+      <span class="srl">تواصل معنا</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+    <div class="sr" onclick="showAbout()">
+      <div class="sri"><i class="fas fa-info-circle"></i></div>
+      <span class="srl">حول</span>
+      <span class="srv">2026.2.6</span>
+      <i class="fas fa-chevron-left src"></i>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:30px;margin-bottom:10px;">
+    <p style="font-size:17px;font-weight:bold;color:#fff;letter-spacing:1px;">Nova Slate</p>
+    <p style="font-size:13px;color:#666;margin-top:5px;">Version 1.0.0</p>
+  </div>
+</div>
+
+<!-- ===== DEVICE LINK PAGE ===== -->
+<div id="deviceLink" class="page">
+  <div class="dl-head">
+    <h2>ربط</h2>
+    <i class="fas fa-chevron-left dl-back" onclick="showPage('settings')"></i>
+  </div>
+
+  <div class="dl-squares">
+    <div class="dl-sq-wrap"><div class="dl-sq"><i class="fas fa-tablet-alt"></i></div><span class="dl-sq-name">جهاز لوحي</span></div>
+    <div class="dl-sq-wrap"><div class="dl-sq"><i class="fas fa-mobile-alt"></i></div><span class="dl-sq-name">هاتف</span></div>
+    <div class="dl-sq-wrap"><div class="dl-sq"><i class="fas fa-tv"></i></div><span class="dl-sq-name">شاشة</span></div>
+  </div>
+
+  <p class="dl-text">يدعم تطبيق نوفا سليت ميزة ربط الأجهزة. وتتيح لك هذه الميزة ربط تشغيل الحلقات من الهاتف بجهاز لوحي أو تلفاز أو هاتف آخر.</p>
+
+  <div class="dl-bigbox">
+    طريقة الاستخدام:<br>
+    ١. اكتب رمزاً من 7 خانات (أرقام وأحرف) ثم اضغط «إنشاء كود».<br>
+    ٢. على الشاشة الأخرى (جهاز لوحي أو تلفاز أو هاتف آخر) افتح التطبيق من أي متصفح، وادخل إلى محرك البحث، واكتب الكود ثم اضغط «بحث».<br>
+    ٣. سيظهر اسم الشاشة على هاتفك، اضغط عليه ثم اضغط «ربط».<br>
+    ٤. أي حلقة تفتحها على الهاتف ستُعرض على الشاشة المربوطة مع الصوت.
+  </div>
+
+  <div class="dl-search">
+    <div class="dl-input-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="castCodeInput" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ادخل رمزاً من 7 أرقام وأحرف" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+    </div>
+    <button class="dl-link-btn" id="castLinkBtn" onclick="castLinkButton()">ربط</button>
+  </div>
+
+  <div class="dl-create" onclick="createCastCode()">
+    <i class="fas fa-key"></i> إنشاء كود <small id="castCreateSub">متاح لمدة 15 دقيقة</small>
+  </div>
+  <p class="dl-text" style="margin-top:12px;">إذا كتبت الكود وضغطت على «إنشاء كود» فسيعتمده التطبيق رمزاً لربط شاشة. ولمشاركة الشاشة اكتب الكود نفسه في محرك البحث على الشاشة الأخرى، في أي متصفح، وسيأخذك مباشرة إلى بث شاشة الهاتف.</p>
+
+  <div class="dl-devices" id="castDevices"></div>
+  <div class="dl-unlink" id="castUnlink" style="display:none;" onclick="castUnlink()">فصل الربط</div>
+</div>
+
+<!-- ===== CAST RECEIVER SCREEN ===== -->
+<div class="cast-recv" id="castRecv">
+  <div class="cast-recv-exit" onclick="castReceiverExit()"><i class="fas fa-times"></i></div>
+  <div class="cast-recv-wait" id="castRecvWait">انتظر قليلاً</div>
+  <div class="cast-recv-view" id="castRecvView">
+    <div class="crv-title" id="crvTitle"></div>
+    <div class="crv-ep" id="crvEp"></div>
+    <div class="crv-q" id="crvQ"></div>
+    <div style="font-size:46px;margin-top:6px;"><i class="fas fa-pause" id="crvIcon"></i></div>
+    <div class="crv-bar"><div class="crv-fill" id="crvFill"></div></div>
+    <div class="crv-time" id="crvTime">0:00 / 0:00</div>
+  </div>
+</div>
+
+<!-- صفحات المسلسلات -->
+<div id="moulana" class="page"></div>
+<div id="nwilati" class="page"></div>
+<div id="khrooj" class="page"></div>
+<div id="bntnaaman" class="page"></div>
+<div id="3eilamalik" class="page"></div>
+<div id="anawhiya" class="page"></div>
+<div id="sa3ada" class="page"></div>
+<div id="b5rwah" class="page"></div>
+<div id="ekhtiyar" class="page"></div>
+<div id="kalbash" class="page"></div>
+<div id="nasl" class="page"></div>
+<div id="artugrul" class="page"></div>
+<div id="othman" class="page"></div>
+<div id="kosem" class="page"></div>
+<div id="elif" class="page"></div>
+<div id="fatmagul" class="page"></div>
+<div id="bab" class="page"></div>
+<div id="bo2a" class="page"></div>
+<div id="day3a" class="page"></div>
+<div id="squidgame" class="page"></div>
+<div id="crash" class="page"></div>
+<div id="goblin" class="page"></div>
+<div id="sarkari" class="page"></div>
+<div id="sacred" class="page"></div>
+<div id="mirzapur" class="page"></div>
+<div id="sabe3ard" class="page"></div>
+<div id="tahtard" class="page"></div>
+<div id="tmdbSeries" class="page"></div>
+
+<div id="history" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:calc(24px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin:0;">سجل المشاهدة</h2>
+  </div>
+  <div style="text-align:center;margin-top:60px;color:#555;">
+    <i class="fas fa-clock" style="font-size:50px;margin-bottom:15px;"></i>
+    <p style="font-size:15px;">لا يوجد سجل مشاهدة بعد</p>
+  </div>
+</div>
+
+<div id="downloads" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:calc(24px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin:0;">التحميل</h2>
+  </div>
+  <div style="text-align:center;margin-top:60px;color:#555;">
+    <i class="fas fa-download" style="font-size:50px;margin-bottom:15px;"></i>
+    <p style="font-size:15px;">لا توجد تحميلات بعد</p>
+  </div>
+</div>
+
+<div id="favorites" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('account')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:calc(24px * var(--fs-scale, 1));font-weight:bold;color:#fff;margin:0;">المفضلة</h2>
+  </div>
+  <div class="movie-grid" id="favGrid"></div>
+</div>
+
+<!-- Popups -->
+<div id="videoPopup" class="video-popup">
+  <div class="video-box">
+    <h3>اعدادات تشغيل الفيديو</h3>
+    <div class="video-option"><span><i class="fas fa-sun"></i> تعديل السطوع مع مشاهدة الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>
+    <div class="video-option"><span><i class="fas fa-lock"></i> قفل الشاشة مع مشاهدة الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>
+    <div class="video-option"><span><i class="fas fa-expand"></i> تعديل عرض الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>
+    <button class="close-video" onclick="closeVideoSettings()">اغلاق</button>
+  </div>
+</div>
+
+<div id="languagePopup" class="video-popup">
+  <div class="video-box">
+    <h3>لغة التطبيق</h3>
+    <div class="video-option" onclick="selectAppLang('ar')"><span>🇸🇦 العربية</span></div>
+    <div class="video-option" onclick="selectAppLang('en')"><span>🇬🇧 English</span></div>
+    <button class="close-video" onclick="closeLanguageSettings()">إغلاق</button>
+  </div>
+</div>
+
+<div id="clearStoragePopup" class="popup">
+  <div class="popup-box" style="text-align:center;">
+    <i class="fas fa-exclamation-triangle" style="font-size:40px;color:white;margin-bottom:15px;"></i>
+    <h3>مسح التخزين المؤقت</h3>
+    <p style="color:#aaa;margin:10px 0 5px;font-size:14px;">هل تريد مسح التخزين المؤقت؟</p>
+    <p style="color:#aaa;font-size:12px;margin-bottom:10px;">سيتم مسح الصور والنتائج المحفوظة فقط، وحسابك وإعداداتك تبقى كما هي</p>
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button onclick="closeClearStorage()" style="flex:1;padding:10px;border:none;background:#333;color:white;border-radius:8px;cursor:pointer;font-size:15px;">إلغاء</button>
+      <button onclick="confirmClearStorage()" style="flex:1;padding:10px;border:none;background:#F86C5E;color:white;border-radius:8px;cursor:pointer;font-size:15px;">نعم</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUALITY PICKER POPUP ===== -->
+<div id="qualityPickerOverlay" onclick="handleQualityOverlayClick(event)">
+  <div class="quality-sheet" id="qualitySheet">
+    <div class="quality-sheet-title">اختر جودة المشاهدة</div>
+    <div class="quality-sheet-sub" id="qualitySheetSub">الحلقة ١</div>
+    <div class="quality-grid">
+      <div class="q-btn" onclick="selectEpQuality('320p')" data-q="320p">
+        320p<span>جودة منخفضة</span>
+      </div>
+      <div class="q-btn" onclick="selectEpQuality('480p')" data-q="480p">
+        480p<span>جودة متوسطة</span>
+      </div>
+      <div class="q-btn" onclick="selectEpQuality('720p')" data-q="720p">
+        720p<span>HD</span>
+      </div>
+      <div class="q-btn" onclick="selectEpQuality('1080p')" data-q="1080p">
+        1080p<span>Full HD</span>
+      </div>
+      <div class="q-btn" onclick="selectEpQuality('2K')" data-q="2K">
+        2K<span>QHD</span>
+      </div>
+      <div class="q-btn" onclick="selectEpQuality('تلقائي')" data-q="تلقائي">
+        تلقائي<span>موصى به</span>
+      </div>
+    </div>
+    <button class="quality-cancel" onclick="closeQualityPicker()">إلغاء</button>
+  </div>
+</div>
+
+<!-- ===== VIDEO PLAYER PAGE ===== -->
+<div id="videoPlayerPage">
+  <div class="vp-video-area" id="vpVideoArea">
+    <!-- top bar -->
+    <div class="vp-topbar" id="vpTopbar">
+      <i class="fas fa-chevron-right vp-back" onclick="closeVideoPlayer()"></i>
+      <div class="vp-title-area">
+        <div class="vp-series-name" id="vpSeriesName">مولانا</div>
+        <div class="vp-ep-label" id="vpEpLabel">الحلقة ١</div>
+      </div>
+      <div class="vp-live-badge">
+        <div class="vp-live-dot"></div>
+        مباشر
+      </div>
+      <div class="vp-quality-badge" id="vpQualityBadge" onclick="changeQualityFromPlayer()">480p</div>
+    </div>
+
+    <!-- video bg / placeholder -->
+    <div class="vp-placeholder">
+      <i class="fas fa-play-circle" style="font-size:60px;color:#333;"></i>
+      <span style="color:#444;">جاري التشغيل...</span>
+    </div>
+
+    <!-- center controls -->
+    <div class="vp-center-controls" id="vpCenterControls">
+      <button class="vp-ctrl-btn" onclick="seekBack()" title="رجوع ١٠ ثواني">
+        <i class="fas fa-rotate-left"></i>
+        <span class="seek-label">١٠ث</span>
+      </button>
+      <button class="vp-ctrl-btn play-btn" id="vpPlayBtn" onclick="togglePlay()">
+        <i class="fas fa-play" id="vpPlayIcon"></i>
+      </button>
+      <button class="vp-ctrl-btn" onclick="seekForward()" title="تقديم ١٠ ثواني">
+        <i class="fas fa-rotate-right"></i>
+        <span class="seek-label">١٠ث</span>
+      </button>
+    </div>
+
+    <!-- bottom bar -->
+    <div class="vp-bottombar" id="vpBottombar">
+      <!-- progress -->
+      <div class="vp-progress-row">
+        <span class="vp-time" id="vpCurrentTime">٠:٠٠</span>
+        <div class="vp-progress" id="vpProgressBar" onclick="seekToPosition(event)">
+          <div class="vp-progress-fill" id="vpProgressFill"></div>
+          <div class="vp-progress-dot" id="vpProgressDot"></div>
+        </div>
+        <span class="vp-time" id="vpTotalTime">١:٤٠:١٢</span>
+      </div>
+      <!-- icons row -->
+      <div class="vp-icons-row">
+        <button class="vp-icon-btn">
+          <i class="fas fa-closed-captioning"></i>
+          <span>ترجمة</span>
+        </button>
+        <button class="vp-icon-btn">
+          <i class="fas fa-headphones"></i>
+          <span>صوت</span>
+        </button>
+        <button class="vp-icon-btn">
+          <i class="fas fa-external-link-square-alt"></i>
+          <span>مشاركة</span>
+        </button>
+        <button class="vp-icon-btn">
+          <i class="fas fa-sliders-h"></i>
+          <span>إعدادات</span>
+        </button>
+        <button class="vp-icon-btn" onclick="toggleFullscreen()">
+          <i class="fas fa-expand" id="vpFullscreenIcon"></i>
+          <span>ملء</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- bottom nav -->
+<div class="bottom-nav" id="bottomNav">
+  <div class="nav-indicator" id="navIndicator"></div>
+  <div class="nav-item active" onclick="showPage('home', this)"><i class="fas fa-home"></i></div>
+  <div class="nav-item" onclick="showPage('movies', this)"><i class="fas fa-film"></i></div>
+  <div class="nav-item" onclick="showPage('matches', this)"><i class="fas fa-futbol"></i></div>
+  <div class="nav-item" onclick="showPage('account', this)"><i class="fas fa-user"></i></div>
+</div>
+
+<div id="clearToast" style="display:none;opacity:0;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(200,200,200,0.25);backdrop-filter:blur(8px);color:white;padding:10px 22px;border-radius:20px;font-size:14px;z-index:9999;transition:opacity 0.4s;white-space:nowrap;"></div>
+
+
+<div class="server-sheet-overlay" id="serverOverlay" onclick="closeServerSheet()"></div>
+<div class="server-sheet" id="serverSheet">
+  <div class="server-sheet-title">اختيار سيرفر وجودة</div>
+  <div class="server-option" onclick="selectServer('Server_one (360p)')"><span>Server_one (360p)</span><i class="fas fa-check server-check"></i></div>
+  <div class="server-option" onclick="selectServer('Server_two (720p)')"><span>Server_two (720p)</span><i class="fas fa-check server-check"></i></div>
+  <div class="server-option" onclick="selectServer('Server_three (1080p)')"><span>Server_three (1080p)</span><i class="fas fa-check server-check"></i></div>
+</div>
+
+<!-- ===== PART (SEASON) PICKER ===== -->
+<div class="server-sheet-overlay" id="partSheetOverlay" onclick="closePartSheet()"></div>
+<div class="server-sheet" id="partSheet">
+  <div class="server-sheet-title" id="partSheetTitle">اختر الجزء</div>
+  <div id="partSheetList"></div>
+</div>
+
+<!-- ===== AUTH MODAL (تسجيل / تسجيل دخول) ===== -->
+<!-- ===== EDIT PROFILE MODAL ===== -->
+<div id="editProfileModal" class="video-popup">
+  <div class="video-box">
+    <h3>تعديل الملف الشخصي</h3>
+    <div style="text-align:center;margin-bottom:14px;">
+      <div class="prof-avatar" id="editAvatar" style="width:84px;height:84px;font-size:34px;margin-bottom:8px;"></div>
+      <span onclick="pickProfilePhoto()" style="color:#F86C5E;font-size:13px;cursor:pointer;">تغيير الصورة</span>
+    </div>
+    <input type="text" id="editName" class="ep-field" placeholder="الاسم" maxlength="30">
+    <input type="text" id="editUser" class="ep-field" placeholder="اسم المستخدم (إنجليزي)" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left;" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+    <textarea id="editBio" class="ep-field" placeholder="نبذة عنك (اختياري)" maxlength="120" rows="2"></textarea>
+    <input type="text" id="editLink" class="ep-field" placeholder="رابط (اختياري)" autocapitalize="off" style="direction:ltr;text-align:left;">
+    <button class="close-video" onclick="submitEditProfile()" style="background:#F86C5E;margin-top:0;">حفظ</button>
+    <button class="close-video" onclick="closeEditProfile()" style="background:#252525;color:#aaa;margin-top:8px;">إلغاء</button>
+    <button class="close-video" onclick="logoutUser()" style="background:transparent;color:#ff6b6b;margin-top:4px;">تسجيل الخروج</button>
+  </div>
+</div>
+
+<!-- ===== DEVICE TYPE (SCREEN MODE) MODAL ===== -->
+<div id="deviceTypeModal" class="video-popup">
+  <div class="video-box">
+    <h3>وضع الشاشة</h3>
+    <p style="text-align:center;color:#888;font-size:calc(13px * var(--fs-scale, 1));margin:-6px 0 18px;line-height:1.7;">اختر الواجهة المناسبة لجهازك. يلزم إعادة التشغيل بعد التغيير.</p>
+    <div class="devicetype-cards">
+      <div class="devicetype-card" id="deviceTypeCard-landscape" onclick="selectDeviceType('landscape')">
+        <i class="fas fa-tv"></i>
+        <span>تلفاز</span>
+      </div>
+      <div class="devicetype-card" id="deviceTypeCard-portrait" onclick="selectDeviceType('portrait')">
+        <i class="fas fa-mobile-alt"></i>
+        <span>هاتف</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const seriesData = {
+  moulana:     { title:'مولانا',          img:'https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg', eps:30, back:'home', q:'مولانا' },
+  nwilati:     { title:'نويلاتي',         img:'https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg', eps:30, back:'home', q:'نويلاتي' },
+  khrooj:      { title:'خروج الى البئر',  img:'https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg', eps:30, back:'home', q:'خروج الى البئر' },
+  bntnaaman:   { title:'بنت النعمان',     img:'https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg', eps:30, back:'home', q:'بنت النعمان' },
+  '3eilamalik':{ title:'عيلة الملك',      img:'https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg', eps:30, back:'home', q:'عيلة الملك' },
+  anawhiya:    { title:'انا وهيي وهيا',  img:'https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg', eps:30, back:'home', q:'انا وهيي وهيا' },
+  sa3ada:      { title:'سعادة المجنون',  img:'https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg', eps:30, back:'home', q:'سعادة المجنون' },
+  b5rwah:      { title:'بخمس رواح',      img:'https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg', eps:30, back:'home', q:'بخمس رواح' },
+  sabe3ard:    { title:'تحت ارض',        img:'https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg', eps:30, back:'home', q:'تحت ارض' },
+  tahtard:     { title:'تحت سابع ارض',   img:'https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp', eps:30, back:'home', q:'تحت سابع ارض' },
+  ekhtiyar:    { title:'الاختيار',       img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=الاختيار', eps:30, back:'home', q:'The Choice مسلسل' },
+  kalbash:     { title:'كلبش',           img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=كلبش', eps:30, back:'home', q:'كلبش' },
+  nasl:        { title:'نسل الأغراب',    img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=نسل+الأغراب', eps:30, back:'home', q:'نسل الأغراب' },
+  artugrul:    { title:'قيامة أرطغرل',   img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=أرطغرل', eps:30, back:'home', q:'Dirilis Ertugrul' },
+  othman:      { title:'قيامة عثمان',    img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=عثمان', eps:30, back:'home', q:'Kurulus Osman' },
+  kosem:       { title:'السلطانة كوسم',  img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=كوسم', eps:30, back:'home', q:'Magnificent Century Kosem' },
+  elif:        { title:'أليف',           img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=أليف', eps:30, back:'home', q:'Elif dizi' },
+  fatmagul:    { title:'فاطمة غول',      img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=فاطمة+غول', eps:30, back:'home', q:"Fatmagul" },
+  bab:         { title:'باب الحارة',     img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=باب+الحارة', eps:30, back:'home', q:'باب الحارة' },
+  bo2a:        { title:'بقعة ضوء',       img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=بقعة+ضوء', eps:30, back:'home', q:'بقعة ضوء' },
+  day3a:       { title:'ضيعة ضايعة',     img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=ضيعة+ضايعة', eps:30, back:'home', q:'ضيعة ضايعة' },
+  squidgame:   { title:'لعبة الحبار',    img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=لعبة+الحبار', eps:30, back:'home', q:'Squid Game' },
+  crash:       { title:'كراش لاندينغ',   img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=كراش', eps:30, back:'home', q:'Crash Landing on You' },
+  goblin:      { title:'غوبلن',          img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=غوبلن', eps:30, back:'home', q:'Goblin drama' },
+  sarkari:     { title:'ساركاري',        img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=ساركاري', eps:30, back:'home', q:'ساركاري' },
+  sacred:      { title:'Sacred Games',   img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=Sacred', eps:30, back:'home', q:'Sacred Games' },
+  mirzapur:    { title:'ميرزابور',       img:'https://placehold.co/140x200/1a1a1a/F86C5E?text=ميرزابور', eps:30, back:'home', q:'Mirzapur' }
+};
+
+// ============================================================
+//  TMDB INTEGRATION
+// ============================================================
+const TMDB_API_KEY      = '896eb5ebdede34f5b42bbf0511387cf1';
+const TMDB_SEARCH_URL   = 'https://api.themoviedb.org/3/search/multi';
+const TMDB_IMG_POSTER   = 'https://image.tmdb.org/t/p/w500';
+const TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/w780';
+
+// cache so we never re-fetch the same title twice
+const _tmdbCache = {};
+
+async function tmdbSearchOne(query) {
+  if (_tmdbCache[query] !== undefined) return _tmdbCache[query];
+  try {
+    const url = `${TMDB_SEARCH_URL}?api_key=${TMDB_API_KEY}&language=ar&include_adult=false&query=${encodeURIComponent(query)}`;
+    const res = await fetch(url);
+    if (!res.ok) { _tmdbCache[query] = null; return null; }
+    const data = await res.json();
+    const results = (data.results || []).filter(r => r.media_type === 'tv' || r.media_type === 'movie');
+    // prefer the result that actually has a poster
+    const best = results.find(r => r.poster_path) || results[0] || null;
+    _tmdbCache[query] = best;
+    return best;
+  } catch (e) {
+    console.warn('TMDB search failed for', query, e);
+    _tmdbCache[query] = null;
+    return null;
+  }
+}
+
+// fetches TMDB data for a series (once) and stores it on the seriesData entry
+async function enrichSeriesFromTMDB(id) {
+  const d = seriesData[id];
+  if (!d || d._tmdbDone) return d;
+  const result = await tmdbSearchOne(d.q || d.title);
+  d._tmdbDone = true;
+  if (result) {
+    d.tmdbTitle    = result.title || result.name || d.title;
+    d.tmdbOverview = result.overview || '';
+    d.tmdbId       = result.id;
+    if (result.poster_path)   d.tmdbPoster   = TMDB_IMG_POSTER + result.poster_path;
+    if (result.backdrop_path) d.tmdbBackdrop = TMDB_IMG_BACKDROP + result.backdrop_path;
+  }
+  return d;
+}
+
+// ============================================================
+const TMDB_DISCOVER_URL = 'https://api.themoviedb.org/3/discover/tv';
+const TMDB_DISCOVER_MOVIE_URL = 'https://api.themoviedb.org/3/discover/movie';
+const TMDB_TV_DETAILS_URL = 'https://api.themoviedb.org/3/tv';
+
+const TMDB_NAMED_CACHE_KEY = 'tmdbNamedCacheV1';
+// generic detail page for a series discovered dynamically from TMDB (no local streaming data)
+async function openTMDBSeriesPage(tmdbId) {
+  const page = document.getElementById('tmdbSeries');
+  page.innerHTML = `<div style="text-align:center;margin-top:80px;color:#666;"><i class="fas fa-spinner fa-spin" style="font-size:30px;"></i></div>`;
+  showPage('tmdbSeries');
+  try {
+    const url = `${TMDB_TV_DETAILS_URL}/${tmdbId}?api_key=${TMDB_API_KEY}&language=ar`;
+    const res = await fetch(url);
+    const s = await res.json();
+    const title    = s.name || 'مسلسل';
+    const poster   = s.poster_path ? TMDB_IMG_POSTER + s.poster_path : 'https://placehold.co/300x450/1a1a1a/F86C5E?text=' + encodeURIComponent(title);
+    const overview = s.overview || 'لا يوجد وصف متاح حالياً.';
+    const epCount  = Math.min((s.last_episode_to_air && s.last_episode_to_air.episode_number) || s.number_of_episodes || 12, 30) || 12;
+    let eps = '';
+    for (let i = 1; i <= epCount; i++) {
+      eps += `
+      <div class="ep-row" onclick="openQualityPickerTMDB(${tmdbId}, ${i}, '${title.replace(/'/g,"\\'")}')">
+        <img src="${poster}" class="ep-thumb" onerror="this.src='https://placehold.co/70x50/1a1a1a/F86C5E?text=%20'">
+        <div class="ep-info">
+          <span class="ep-title">${title}</span>
+          <span class="ep-num">الحلقة ${i}</span>
+        </div>
+        <div class="ep-dl-btn" onclick="event.stopPropagation();showToast('تم إضافة الحلقة ${i} للتحميل')">
+          <i class="fas fa-arrow-down"></i>
+        </div>
+      </div>`;
+    }
+    page.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+        <i class="fas fa-chevron-right" onclick="goBack()" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+        <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">${title}</h2>
+        <div onclick="toggleFav(this)" data-fav-key="tv:${tmdbId}" data-fav-kind="tv" data-fav-id="${tmdbId}" data-fav-title="${escHtml(title)}" data-fav-img="${poster}" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+          <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+        </div>
+      </div>
+      <img src="${poster}" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;" onerror="this.src='https://placehold.co/300x450/1a1a1a/F86C5E?text=' + encodeURIComponent(title)">
+      <div style="margin-top:15px;">
+        <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">${title}</h3>
+        <p style="font-size:14px;color:#aaa;line-height:1.7;">${overview}</p>
+      </div>
+      <div class="server-bar">
+        <div class="server-select" onclick="openServerSheet('tmdbSeries')">
+          <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+          <span id="server-label-tmdbSeries">اختيار سيرفر وجودة</span>
+        </div>
+        <div class="part-select" onclick="openPartPicker()">
+          <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+          <span style="font-size:13px;color:#aaa;" id="part-label-tmdbSeries">حدد جزء</span>
+        </div>
+      </div>
+      <div class="ep-list">${eps}</div>`;
+    _currentSeriesContext = { pageId:'tmdbSeries', kind:'tmdb', id:tmdbId, title, poster, tmdbId };
+  } catch (e) {
+    page.innerHTML = `<div style="text-align:center;margin-top:80px;color:#666;">تعذّر تحميل بيانات المسلسل</div>`;
+    console.warn('TMDB details failed', e);
+  }
+}
+
+// quality picker for a TMDB-sourced episode (mirrors openQualityPicker but skips local seriesData)
+function openQualityPickerTMDB(tmdbId, epNum, title) {
+  _pendingSeriesId = 'tmdb:' + tmdbId + ':' + title;
+  _pendingEpNum    = epNum;
+  document.getElementById('qualitySheetSub').textContent = epNum === 0 ? title : `الحلقة ${epNum} — ${title}`;
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+  const saved = localStorage.getItem('selectedQuality') || '';
+  if (saved) {
+    const match = document.querySelector(`.q-btn[data-q="${saved}"]`);
+    if (match) match.classList.add('selected');
+  }
+  document.getElementById('qualityPickerOverlay').classList.add('open');
+}
+
+// ============================================================
+//  HOME "تريندات 2026" و "الأكثر مشاهدة" — تتغير عشوائياً كل فتحة للتطبيق
+// ============================================================
+// if a series page was already built before TMDB data arrived, patch it in place
+function refreshBuiltSeriesPage(id) {
+  const d = seriesData[id];
+  const page = document.getElementById(id);
+  if (!d || !page || !page.innerHTML.trim()) return;
+  if (d.tmdbPoster) {
+    const heroImg = page.querySelector('img');
+    if (heroImg) {
+      const fallback = heroImg.src;
+      heroImg.onerror = () => { heroImg.src = fallback; heroImg.onerror = null; };
+      heroImg.src = d.tmdbPoster;
+    }
+    page.querySelectorAll('.ep-thumb').forEach(t => { t.src = d.tmdbPoster; });
+  }
+  if (d.tmdbOverview) {
+    const overviewP = page.querySelector('[data-role="overview"]');
+    if (overviewP) overviewP.textContent = d.tmdbOverview;
+  }
+}
+
+// ============================================================
+//  SERIES PAGE BUILDER
+// ============================================================
+function buildSeriesPage(id) {
+  const d = seriesData[id];
+  if (!d || document.getElementById(id).innerHTML.trim()) return;
+  const heroImg  = d.tmdbPoster   || d.img;
+  const overview = d.tmdbOverview || 'مسلسل درامي مميز.';
+  let eps = '';
+  for (let i = 1; i <= d.eps; i++) {
+    eps += `
+    <div class="ep-row" onclick="openQualityPicker('${id}',${i})">
+      <img src="${heroImg}" class="ep-thumb" onerror="this.src='https://placehold.co/70x50/1a1a1a/F86C5E?text=%20'">
+      <div class="ep-info">
+        <span class="ep-title">${d.title}</span>
+        <span class="ep-num">الحلقة ${i}</span>
+      </div>
+      <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('${id}',${i})">
+        <i class="fas fa-arrow-down"></i>
+      </div>
+    </div>`;
+  }
+  document.getElementById(id).innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+      <i class="fas fa-chevron-right" onclick="showPage('${d.back}')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+      <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">${d.title}</h2>
+      <div onclick="toggleFav(this)" data-fav-key="local:${id}" data-fav-kind="local" data-fav-id="${id}" data-fav-title="${escHtml(d.title)}" data-fav-img="${heroImg}" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+        <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+      </div>
+    </div>
+    <img src="${heroImg}" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;" onerror="this.src='https://placehold.co/300x450/1a1a1a/F86C5E?text=' + encodeURIComponent(d.title)">
+    <div style="margin-top:15px;">
+      <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">${d.title}</h3>
+      <p data-role="overview" style="font-size:14px;color:#aaa;line-height:1.7;">${overview}</p>
+    </div>
+    <div class="server-bar">
+      <div class="server-select" onclick="openServerSheet('${id}')">
+        <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+        <span id="server-label-${id}">اختيار سيرفر وجودة</span>
+      </div>
+      <div class="part-select" onclick="openPartPicker()">
+        <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+        <span style="font-size:13px;color:#aaa;" id="part-label-${id}">حدد جزء</span>
+      </div>
+    </div>
+    <div class="ep-list">${eps}</div>`;
+
+  // if TMDB data isn't loaded yet, fetch it now and patch the page once it arrives
+  if (!d._tmdbDone) {
+    enrichSeriesFromTMDB(id).then(() => refreshBuiltSeriesPage(id));
+  }
+}
+
+// ============================================================
+//  QUALITY PICKER
+// ============================================================
+let _pendingSeriesId = '';
+let _pendingEpNum    = 0;
+
+function openQualityPicker(sid, epNum) {
+  _pendingSeriesId = sid;
+  _pendingEpNum    = epNum;
+  document.getElementById('qualitySheetSub').textContent = `الحلقة ${epNum} — ${seriesData[sid].title}`;
+  // clear selected highlight
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+  // highlight saved quality if any
+  const saved = localStorage.getItem('selectedQuality') || '';
+  if (saved) {
+    const match = document.querySelector(`.q-btn[data-q="${saved}"]`);
+    if (match) match.classList.add('selected');
+  }
+  document.getElementById('qualityPickerOverlay').classList.add('open');
+}
+
+function closeQualityPicker() {
+  document.getElementById('qualityPickerOverlay').classList.remove('open');
+}
+
+function handleQualityOverlayClick(e) {
+  if (e.target === document.getElementById('qualityPickerOverlay')) closeQualityPicker();
+}
+
+function selectEpQuality(q) {
+  localStorage.setItem('selectedQuality', q);
+  closeQualityPicker();
+  openVideoPlayer(_pendingSeriesId, _pendingEpNum, q);
+}
+
+// ============================================================
+//  VIDEO PLAYER
+// ============================================================
+let _vpIsPlaying   = false;
+let _vpProgress    = 0;      // 0–100
+let _vpTotalSec    = 6012;   // 1:40:12 = demo
+let _vpCurrentSec  = 0;
+let _vpTimer       = null;
+let _vpControlsVisible = true;
+let _vpControlsTimer   = null;
+
+function openVideoPlayer(sid, epNum, quality) {
+  let displayTitle;
+  if (typeof sid === 'string' && sid.startsWith('tmdb:')) {
+    const parts = sid.split(':');
+    displayTitle = parts.slice(2).join(':');
+  } else {
+    displayTitle = seriesData[sid] ? seriesData[sid].title : '';
+  }
+  document.getElementById('vpSeriesName').textContent = displayTitle;
+  document.getElementById('vpEpLabel').textContent = epNum === 0 ? 'الفيلم' : epNum < 0 ? 'فيديو' : `الحلقة ${epNum}`;
+  setTimeout(castPushState, 50);
+  document.getElementById('vpQualityBadge').textContent = quality;
+  document.getElementById('vpPlayIcon').className = 'fas fa-play';
+  _vpIsPlaying  = false;
+  _vpCurrentSec = 0;
+  _vpProgress   = 0;
+  updateProgressUI();
+  document.getElementById('videoPlayerPage').classList.add('open');
+  // tap area to show/hide controls
+  document.getElementById('vpVideoArea').onclick = vpAreaTap;
+}
+
+function closeVideoPlayer() {
+  stopVpTimer();
+  document.getElementById('videoPlayerPage').classList.remove('open');
+  _vpIsPlaying = false;
+  castPushState();
+}
+
+function togglePlay() {
+  _vpIsPlaying = !_vpIsPlaying;
+  document.getElementById('vpPlayIcon').className = _vpIsPlaying ? 'fas fa-pause' : 'fas fa-play';
+  if (_vpIsPlaying) startVpTimer(); else stopVpTimer();
+  showControlsTemporarily();
+  castPushState();
+}
+
+function startVpTimer() {
+  stopVpTimer();
+  _vpTimer = setInterval(() => {
+    if (_vpCurrentSec < _vpTotalSec) {
+      _vpCurrentSec++;
+      _vpProgress = (_vpCurrentSec / _vpTotalSec) * 100;
+      updateProgressUI();
+    } else {
+      stopVpTimer();
+      _vpIsPlaying = false;
+      document.getElementById('vpPlayIcon').className = 'fas fa-play';
+    }
+  }, 1000);
+}
+
+function stopVpTimer() {
+  if (_vpTimer) { clearInterval(_vpTimer); _vpTimer = null; }
+}
+
+function seekBack() {
+  _vpCurrentSec = Math.max(0, _vpCurrentSec - 10);
+  _vpProgress = (_vpCurrentSec / _vpTotalSec) * 100;
+  updateProgressUI();
+  showControlsTemporarily();
+  showSeekToast('-١٠ث');
+}
+
+function seekForward() {
+  _vpCurrentSec = Math.min(_vpTotalSec, _vpCurrentSec + 10);
+  _vpProgress = (_vpCurrentSec / _vpTotalSec) * 100;
+  updateProgressUI();
+  showControlsTemporarily();
+  showSeekToast('+١٠ث');
+}
+
+function seekToPosition(e) {
+  const bar = document.getElementById('vpProgressBar');
+  const rect = bar.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  _vpProgress = Math.max(0, Math.min(100, ratio * 100));
+  _vpCurrentSec = Math.round((_vpProgress / 100) * _vpTotalSec);
+  updateProgressUI();
+}
+
+function updateProgressUI() {
+  document.getElementById('vpProgressFill').style.width = _vpProgress + '%';
+  document.getElementById('vpProgressDot').style.left  = _vpProgress + '%';
+  document.getElementById('vpCurrentTime').textContent = formatTime(_vpCurrentSec);
+  document.getElementById('vpTotalTime').textContent   = formatTime(_vpTotalSec);
+}
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2,'0');
+  if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+  return `${m}:${pad(s)}`;
+}
+
+function changeQualityFromPlayer() {
+  // open quality picker again while keeping player open
+  closeVideoPlayer(); // close player first so picker shows on top is not needed
+  // instead show picker while player is behind
+  document.getElementById('qualityPickerOverlay').classList.add('open');
+  // override selectEpQuality to update badge instead
+  _changingQualityInPlayer = true;
+}
+
+let _changingQualityInPlayer = false;
+// Patch selectEpQuality for in-player change
+const _origSelectEpQuality = selectEpQuality;
+function selectEpQuality(q) {
+  localStorage.setItem('selectedQuality', q);
+  closeQualityPicker();
+  if (_changingQualityInPlayer) {
+    _changingQualityInPlayer = false;
+    document.getElementById('vpQualityBadge').textContent = q;
+    document.getElementById('videoPlayerPage').classList.add('open');
+  } else {
+    openVideoPlayer(_pendingSeriesId, _pendingEpNum, q);
+  }
+}
+
+// controls auto-hide
+function vpAreaTap(e) {
+  // avoid triggering on control buttons
+  if (e.target.closest('.vp-topbar') || e.target.closest('.vp-center-controls') || e.target.closest('.vp-bottombar')) return;
+  _vpControlsVisible = !_vpControlsVisible;
+  setControlsVisibility(_vpControlsVisible);
+}
+
+function setControlsVisibility(v) {
+  const opacity = v ? '1' : '0';
+  const pe      = v ? 'auto' : 'none';
+  const topbar  = document.getElementById('vpTopbar');
+  const center  = document.getElementById('vpCenterControls');
+  const bottom  = document.getElementById('vpBottombar');
+  topbar.style.opacity  = opacity; topbar.style.pointerEvents  = pe;
+  center.style.opacity  = opacity; center.style.pointerEvents  = pe;
+  bottom.style.opacity  = opacity; bottom.style.pointerEvents  = pe;
+}
+
+function showControlsTemporarily() {
+  _vpControlsVisible = true;
+  setControlsVisibility(true);
+  clearTimeout(_vpControlsTimer);
+  if (_vpIsPlaying) {
+    _vpControlsTimer = setTimeout(() => {
+      _vpControlsVisible = false;
+      setControlsVisibility(false);
+    }, 3000);
+  }
+}
+
+function showSeekToast(msg) {
+  showToast(msg);
+}
+
+function toggleFullscreen() {
+  const el = document.getElementById('videoPlayerPage');
+  const icon = document.getElementById('vpFullscreenIcon');
+  if (!document.fullscreenElement) {
+    el.requestFullscreen && el.requestFullscreen();
+    icon.className = 'fas fa-compress';
+  } else {
+    document.exitFullscreen && document.exitFullscreen();
+    icon.className = 'fas fa-expand';
+  }
+}
+
+// ============================================================
+//  PAGE NAVIGATION
+// ============================================================
+const mainPages = ['home', 'movies', 'matches', 'account'];
+const scrollPositions = {};
+let _navPrev = 'home';
+function goBack() { showPage(_navPrev || 'home'); }
+
+function showPage(pageId, element) {
+  let activePage = document.querySelector('.page.active');
+  if (activePage) scrollPositions[activePage.id] = window.scrollY;
+  if (activePage && activePage.id !== pageId && activePage.id !== 'tmdbSeries' && !seriesData[activePage.id]) _navPrev = activePage.id;
+  if (seriesData[pageId]) buildSeriesPage(pageId);
+  if (pageId === 'movies') initMoviesPage();
+  if (pageId === 'stories') renderStories();
+  if (pageId === 'favorites') renderFavorites();
+  if (pageId === 'deviceLink') castPageOpened();
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+  document.getElementById(pageId).classList.add('active');
+  document.getElementById(pageId).style.display = 'block';
+  if (element) { document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); element.classList.add('active'); moveNavIndicator(element); }
+  document.querySelector('.bottom-nav').style.display = mainPages.includes(pageId) ? 'flex' : 'none';
+  if (seriesData[pageId]) {
+    const d = seriesData[pageId];
+    _currentSeriesContext = { pageId, kind:'local', id:pageId, title:d.title, poster:(d.tmdbPoster || d.img), tmdbId: d.tmdbId || null };
+  }
+  requestAnimationFrame(() => window.scrollTo(0, scrollPositions[pageId] || 0));
+}
+
+// ============================================================
+//  NAV INDICATOR (floating pill sliding highlight)
+// ============================================================
+function moveNavIndicator(el, instant) {
+  const nav = document.getElementById('bottomNav');
+  const indicator = document.getElementById('navIndicator');
+  if (!nav || !indicator || !el) return;
+  const isLandscape = document.body.classList.contains('app-landscape');
+  const navRect = nav.getBoundingClientRect();
+  const itemRect = el.getBoundingClientRect();
+
+  const applyPosition = () => {
+    if (isLandscape) {
+      const indicatorSize = indicator.offsetHeight;
+      const top = (itemRect.top - navRect.top) + (itemRect.height - indicatorSize) / 2;
+      indicator.style.top = top + 'px';
+      indicator.style.left = (nav.offsetWidth - indicator.offsetWidth) / 2 + 'px';
+    } else {
+      const indicatorSize = indicator.offsetWidth;
+      const left = (itemRect.left - navRect.left) + (itemRect.width - indicatorSize) / 2;
+      indicator.style.left = left + 'px';
+      indicator.style.top = (nav.offsetHeight - indicator.offsetHeight) / 2 + 'px';
+    }
+  };
+
+  if (instant) {
+    const prevTransition = indicator.style.transition;
+    indicator.style.transition = 'none';
+    applyPosition();
+    indicator.offsetHeight; // force reflow
+    indicator.style.transition = prevTransition;
+  } else {
+    applyPosition();
+  }
+}
+
+function initNavIndicator() {
+  const activeItem = document.querySelector('.nav-item.active') || document.querySelector('.nav-item');
+  moveNavIndicator(activeItem, true);
+}
+
+window.addEventListener('resize', () => {
+  const activeItem = document.querySelector('.nav-item.active');
+  moveNavIndicator(activeItem, true);
+});
+
+// ============================================================
+//  DEVICE TYPE / ORIENTATION MODE
+// ============================================================
+function openDeviceTypeSettings() {
+  updateDeviceTypeCards();
+  document.getElementById('deviceTypeModal').style.display = 'flex';
+}
+function closeDeviceTypeSettings() { document.getElementById('deviceTypeModal').style.display = 'none'; }
+
+function updateDeviceTypeCards() {
+  const current = localStorage.getItem('deviceTypeMode') || 'portrait';
+  ['portrait', 'landscape'].forEach(mode => {
+    const el = document.getElementById('deviceTypeCard-' + mode);
+    if (el) el.classList.toggle('selected', mode === current);
+  });
+}
+
+function selectDeviceType(mode) {
+  localStorage.setItem('deviceTypeMode', mode);
+  updateDeviceTypeCards();
+  const labels = { portrait: 'هاتف', landscape: 'تلفاز' };
+  const label = document.getElementById('deviceTypeLabel');
+  if (label) label.textContent = labels[mode];
+  showToast('جاري إعادة التشغيل...');
+  setTimeout(() => { location.reload(); }, 700);
+}
+
+function checkAutoOrientation() {
+  const isLandscape = window.innerWidth > window.innerHeight;
+  document.body.classList.toggle('app-landscape', isLandscape);
+  const indicator = document.getElementById('navIndicator');
+  if (indicator) indicator.classList.toggle('vertical', isLandscape);
+  const activeItem = document.querySelector('.nav-item.active');
+  moveNavIndicator(activeItem, true);
+}
+
+function applyDeviceTypeMode(mode) {
+  window.removeEventListener('resize', checkAutoOrientation);
+  const indicator = document.getElementById('navIndicator');
+  if (mode === 'landscape') {
+    document.body.classList.add('app-landscape');
+    if (indicator) indicator.classList.add('vertical');
+    if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(() => {}); }
+  } else if (mode === 'portrait') {
+    document.body.classList.remove('app-landscape');
+    if (indicator) indicator.classList.remove('vertical');
+    if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('portrait').catch(() => {}); }
+  } else {
+    if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
+    checkAutoOrientation();
+    window.addEventListener('resize', checkAutoOrientation);
+  }
+  const activeItem = document.querySelector('.nav-item.active');
+  moveNavIndicator(activeItem, true);
+}
+
+// ============================================================
+//  PART (SEASON) PICKER — يعرض عدد الأجزاء الحقيقي من TMDB
+// ============================================================
+let _currentSeriesContext = null;
+
+async function openPartPicker() {
+  const ctx = _currentSeriesContext;
+  if (!ctx || !ctx.tmdbId) { showToast('لا توجد معلومات أجزاء متاحة لهذا المسلسل بعد'); return; }
+  document.getElementById('partSheetTitle').textContent = 'جاري التحميل...';
+  document.getElementById('partSheetList').innerHTML = '';
+  document.getElementById('partSheetOverlay').style.display = 'block';
+  setTimeout(() => document.getElementById('partSheet').classList.add('open'), 10);
+  try {
+    const res = await fetch(`${TMDB_TV_DETAILS_URL}/${ctx.tmdbId}?api_key=${TMDB_API_KEY}&language=ar`);
+    const s = await res.json();
+    const seasons = (s.seasons || []).filter(se => se.season_number > 0);
+    document.getElementById('partSheetTitle').textContent = 'اختر الجزء';
+    if (!seasons.length) {
+      document.getElementById('partSheetList').innerHTML = `<div class="server-option"><span>هذا المسلسل جزء واحد فقط</span></div>`;
+    } else {
+      document.getElementById('partSheetList').innerHTML = seasons.map(se => `
+        <div class="server-option" onclick="selectPart(${se.season_number}, ${se.episode_count || 0})">
+          <span>الجزء ${se.season_number}</span>
+          <i class="fas fa-check server-check"></i>
+        </div>`).join('');
+    }
+  } catch (e) {
+    document.getElementById('partSheetList').innerHTML = `<div class="server-option"><span>تعذّر تحميل الأجزاء</span></div>`;
+  }
+}
+
+function closePartSheet() {
+  document.getElementById('partSheet').classList.remove('open');
+  setTimeout(() => { document.getElementById('partSheetOverlay').style.display = 'none'; }, 300);
+}
+
+function selectPart(seasonNum, episodeCount) {
+  const ctx = _currentSeriesContext;
+  closePartSheet();
+  if (!ctx) return;
+  const label = document.getElementById('part-label-' + ctx.pageId);
+  if (label) label.textContent = 'الجزء ' + seasonNum;
+  showToast('تم اختيار الجزء ' + seasonNum);
+  const count = episodeCount > 0 ? episodeCount : 12;
+  const page = document.getElementById(ctx.pageId);
+  const epList = page && page.querySelector('.ep-list');
+  if (!epList) return;
+  let eps = '';
+  for (let i = 1; i <= count; i++) {
+    const clickAction = ctx.kind === 'local'
+      ? `openQualityPicker('${ctx.id}',${i})`
+      : `openQualityPickerTMDB(${ctx.tmdbId}, ${i}, '${(ctx.title || '').replace(/'/g,"\\'")}')`;
+    eps += `
+      <div class="ep-row" onclick="${clickAction}">
+        <img src="${ctx.poster}" class="ep-thumb" onerror="this.src='https://placehold.co/70x50/1a1a1a/F86C5E?text=%20'">
+        <div class="ep-info">
+          <span class="ep-title">${ctx.title}</span>
+          <span class="ep-num">الحلقة ${i} - الجزء ${seasonNum}</span>
+        </div>
+        <div class="ep-dl-btn" onclick="event.stopPropagation();showToast('تم إضافة الحلقة ${i} للتحميل')">
+          <i class="fas fa-arrow-down"></i>
+        </div>
+      </div>`;
+  }
+  epList.innerHTML = eps;
+}
+
+// ============================================================
+//  SPLASH
+// ============================================================
+window.onload = function() {
+  let bg   = document.getElementById('splash-bg');
+  let logo = document.getElementById('logo');
+  let text = document.getElementById('splashText');
+  const savedDeviceMode = localStorage.getItem('deviceTypeMode') || 'portrait';
+  applyDeviceTypeMode(savedDeviceMode);
+  const deviceLabels = { portrait: 'هاتف', landscape: 'تلفاز' };
+  const deviceTypeLabelEl = document.getElementById('deviceTypeLabel');
+  if (deviceTypeLabelEl) deviceTypeLabelEl.textContent = deviceLabels[savedDeviceMode] || 'هاتف';
+  updateDeviceTypeCards();
+  applyAppFontMode(localStorage.getItem('appFontMode') || 'default');
+  applyFontSize(localStorage.getItem('appFontSize') || 'medium');
+  initNavIndicator();
+  setTimeout(() => {
+    bg.style.backgroundImage = 'url(https://iili.io/FyerFou.png)';
+    bg.style.opacity = '1';
+    logo.classList.add('glow');
+    setTimeout(() => { text.style.opacity = 1; }, 500);
+    setTimeout(() => {
+      document.getElementById('splash').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('splash').style.display = 'none';
+        document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; });
+        document.getElementById('home').classList.add('active');
+        document.getElementById('home').style.display = 'block';
+        document.querySelector('.bottom-nav').style.display = 'flex';
+        initNavIndicator();
+        initHomePage();
+        renderAccountProfile();
+        initFirebase();
+      }, 500);
+    }, 3000);
+  }, 500);
+
+  initSettingsToggles();
+
+  // إخفاء الشريط السفلي عند فتح الكيبورد بأي حقل بحث
+  document.querySelectorAll('.sbar input').forEach(inp => {
+    inp.addEventListener('focus', () => { document.querySelector('.bottom-nav').style.display = 'none'; });
+    inp.addEventListener('blur', () => {
+      const act = document.querySelector('.page.active');
+      if (act && mainPages.includes(act.id)) document.querySelector('.bottom-nav').style.display = 'flex';
+    });
+  });
+
+  // init progress bar
+  updateProgressUI();
+};
+
+// ============================================================
+//  UTILITIES
+// ============================================================
+function showToast(msg) {
+  let toast = document.getElementById('clearToast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.opacity = '1'; }, 10);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => { toast.style.display = 'none'; }, 400); }, 2500);
+}
+
+// ---------- المفضلة (محفوظة فعلياً على الجهاز) ----------
+function getFavs() { try { return JSON.parse(localStorage.getItem('favorites') || '[]'); } catch (e) { return []; } }
+function saveFavs(list) { try { localStorage.setItem('favorites', JSON.stringify(list)); } catch (e) {} }
+function isFav(key) { return getFavs().some(f => f.key === key); }
+
+function paintHeart(el, on) {
+  const icon = el.querySelector('i');
+  icon.style.color = on ? '#F86C5E' : 'rgba(255,255,255,0.3)';
+  el.style.borderColor = on ? '#F86C5E' : 'rgba(255,255,255,0.3)';
+}
+function toggleFav(el) {
+  const key = el.dataset.favKey;
+  if (!key) return;
+  let list = getFavs();
+  const exists = list.some(f => f.key === key);
+  if (exists) {
+    list = list.filter(f => f.key !== key);
+  } else {
+    list.unshift({ key, kind: el.dataset.favKind, id: el.dataset.favId, title: el.dataset.favTitle, img: el.dataset.favImg });
+  }
+  saveFavs(list);
+  paintHeart(el, !exists);
+  showToast(exists ? 'تمت الإزالة من المفضلة' : 'تمت الإضافة إلى المفضلة');
+}
+function syncFavHearts() {
+  document.querySelectorAll('[data-fav-key]').forEach(el => paintHeart(el, isFav(el.dataset.favKey)));
+}
+// أي صفحة تفاصيل تُبنى لاحقاً تأخذ حالة القلب الصحيحة تلقائياً
+new MutationObserver(() => requestAnimationFrame(syncFavHearts)).observe(document.body, { childList: true, subtree: true });
+
+function openFav(kind, id) {
+  if (kind === 'local') showPage(id); else openItem(kind, parseInt(id, 10));
+}
+function removeFav(key, ev) {
+  ev.stopPropagation();
+  saveFavs(getFavs().filter(f => f.key !== key));
+  renderFavorites();
+  showToast('تمت الإزالة من المفضلة');
+}
+function renderFavorites() {
+  const grid = document.getElementById('favGrid');
+  if (!grid) return;
+  const list = getFavs();
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-heart"></i><p>لا توجد مفضلة بعد<br>اضغط على القلب في صفحة أي مسلسل أو فيلم لإضافته</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(f => `
+    <div class="dcard" onclick="openFav('${f.kind}', '${f.id}')">
+      <img src="${f.img}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/140x200/1a1a1a/F86C5E?text=%20'">
+      <div class="dcard-fav" onclick="removeFav('${f.key}', event)"><i class="fas fa-heart"></i></div>
+      <div class="dcard-name">${escHtml(f.title)}</div>
+    </div>`).join('');
+}
+
+function downloadEp(sid, epNum) { showToast('تم إضافة الحلقة ' + epNum + ' للتحميل'); }
+async function shareApp() {
+  const url = window.location.href.split('#')[0];
+  const data = { title: 'Nova Slate', text: 'جرّب تطبيق Nova Slate لمشاهدة المسلسلات والأفلام!', url };
+  if (navigator.share) {
+    try { await navigator.share(data); } catch (e) { /* أغلق المستخدم نافذة المشاركة */ }
+    return;
+  }
+  // المتصفحات التي لا تدعم المشاركة: ننسخ الرابط
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('تم نسخ رابط التطبيق');
+  } catch (e) {
+    const t = document.createElement('textarea');
+    t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); showToast('تم نسخ رابط التطبيق'); } catch (e2) { showToast(url); }
+    t.remove();
+  }
+}
+function contactUs() { window.location.href = 'mailto:support@dramaplus.app?subject=تواصل معنا - Nova Slate'; }
+function showAbout() { showToast('Nova Slate - الإصدار 1.0.0'); }
+let _searchScope = 'all', _searchFrom = 'home';
+function sbarToggle(inp) { inp.closest('.sbar').classList.toggle('has-text', !!inp.value); }
+function sbarClear(btn) {
+  const inp = btn.closest('.sbar').querySelector('input');
+  inp.value = ''; sbarToggle(inp); inp.focus();
+}
+function submitSearch(inp, scope) {
+  const q = inp.value.trim();
+  if (!q) { showToast('اكتب اسم للبحث'); return; }
+  _searchScope = scope;
+  const act = document.querySelector('.page.active');
+  if (act && act.id !== 'explore') _searchFrom = act.id;
+  inp.value = ''; sbarToggle(inp); inp.blur();
+  // @اسم_مستخدم ← بحث عن مستخدم للمراسلة
+  if (q[0] === '@') { lookupUserFromSearch(q.slice(1).toLowerCase(), scope, false); return; }
+  // اسم مستخدم محتمل؟ (وليس رمز ربط من 7 خانات) جرّبه أولاً، وإن لم يوجد نُكمل كبحث عادي
+  if (/^[A-Za-z0-9_]{3,20}$/.test(q) && !/^[A-Za-z0-9]{7}$/.test(q) && getUserProfile()) { lookupUserFromSearch(q.toLowerCase(), scope, true); return; }
+  // رمز ربط من 7 خانات؟ جرّب الاتصال بالهاتف، وإن لم ينجح نُكمل كبحث عادي
+  if (/^[A-Za-z0-9]{7}$/.test(q) && !CAST.link) {
+    CAST.fallback = { q, scope };
+    showToast('جارٍ الاتصال بالشاشة...');
+    castJoin(q.toUpperCase());
+    return;
+  }
+  runSearch(q, scope);
+}
+async function lookupUserFromSearch(name, scope, fallback) {
+  const q = name;
+  const back = () => { if (fallback) runSearch(q, scope); };
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) { if (fallback) back(); else showToast('اسم المستخدم غير صحيح'); return; }
+  if (!getUserProfile()) { if (fallback) back(); else showToast('سجّل الدخول للبحث عن المستخدمين'); return; }
+  await initFirebase();
+  const db = fsdb();
+  if (!db) { if (fallback) back(); else showToast('تعذّر الاتصال'); return; }
+  try {
+    const u = await db.collection('usernames').doc(name).get();
+    if (!u.exists) { if (fallback) back(); else showToast('لا يوجد مستخدم بهذا الاسم'); return; }
+    if (u.data().uid === myUid()) { if (fallback) back(); else showToast('هذا حسابك أنت'); return; }
+    openNewMsg();
+    document.getElementById('nmUser').value = name;
+    searchNewMsgUser();
+  } catch (e) { if (fallback) back(); else showToast('تعذّر البحث، حاول لاحقاً'); }
+}
+function runSearch(q, scope) {
+  _searchScope = scope;
+  const ex = document.getElementById('exploreSearch');
+  ex.value = q; sbarToggle(ex);
+  showPage('explore');
+  searchExplore();
+}
+function castJoinFailed(msg) {
+  const fb = CAST.fallback; CAST.fallback = null;
+  castReceiverEnded(null);
+  if (fb) lookupUserFromSearch(fb.q.toLowerCase(), fb.scope, true); else if (msg) showToast(msg);
+}
+function closeSearch() { showPage(_searchFrom); }
+
+// ---------- قصص خاصة من التطبيق (فيديوهات فقط) ----------
+// أضف فيديوهاتك هنا: { title: 'اسم الفيديو', img: 'رابط الصورة' }
+const appStories = [];
+function renderStories() {
+  const grid = document.getElementById('storiesGrid');
+  if (!grid) return;
+  const q = (document.getElementById('storiesSearch').value || '').trim().toLowerCase();
+  const list = appStories.filter(v => !q || v.title.toLowerCase().includes(q));
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-video"></i><p>${q ? 'لا توجد فيديوهات بهذا الاسم' : 'لا توجد فيديوهات حالياً'}</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(v => `
+    <div class="dcard" onclick="openVideoPlayer('tmdb:s:' + this.querySelector('.dcard-name').textContent, -1, '720p')">
+      <img src="${v.img}" alt="">
+      <div class="dcard-badge">HD</div>
+      <div class="dcard-name">${escHtml(v.title)}</div>
+    </div>`).join('');
+}
+
+async function searchExplore() {
+  const query = document.getElementById('exploreSearch').value.trim();
+  const resultsEl = document.getElementById('searchResults');
+  if (!query) { resultsEl.innerHTML = 'اكتب اسم مسلسل أو فيلم للبحث'; return; }
+  resultsEl.innerHTML = '<div style="text-align:center;padding:20px;color:#666;"><i class="fas fa-spinner fa-spin"></i></div>';
+
+  const results = [];
+  const seen = new Set();
+
+  // 1) مطابقة من المسلسلات المضافة يدوياً بالتطبيق
+  Object.keys(seriesData).forEach(id => {
+    const d = seriesData[id];
+    if (_searchScope === 'all' && d.title.toLowerCase().includes(query.toLowerCase())) {
+      results.push({ type: 'local', id, title: d.title, img: d.tmdbPoster || d.img });
+      seen.add(d.title.toLowerCase());
+    }
+  });
+
+  // 2) بحث حي في TMDB (يغطي أي مسلسل أو فيلم غير مضاف يدوياً)
+  try {
+    const url = `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&language=ar&query=${encodeURIComponent(query)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    (data.results || []).forEach(r => {
+      if ((_searchScope === 'movie' ? r.media_type === 'movie' : (r.media_type === 'tv' || r.media_type === 'movie')) && r.poster_path) {
+        const title = r.name || r.title;
+        if (title && !seen.has(title.toLowerCase())) {
+          results.push({ type: 'tmdb', media: r.media_type, id: r.id, title, img: TMDB_IMG_POSTER + r.poster_path });
+          seen.add(title.toLowerCase());
+        }
+      }
+    });
+  } catch (e) { /* تجاهل فشل الشبكة والاكتفاء بالنتائج المحلية إن وجدت */ }
+
+  if (!results.length) {
+    resultsEl.innerHTML = `لا توجد نتائج لـ "${query}"`;
+    return;
+  }
+
+  resultsEl.innerHTML = `<div class="drama-cards" style="flex-wrap:wrap;overflow:visible;">${
+    results.map(r => `
+      <div class="dcard" onclick="${r.type === 'local' ? `showPage('${r.id}')` : r.media === 'movie' ? `openTMDBMoviePage(${r.id})` : `openTMDBSeriesPage(${r.id})`}">
+        <img src="${r.img}" onerror="this.src='https://placehold.co/140x200/1a1a1a/F86C5E?text=${encodeURIComponent(r.title)}'">
+        <div class="dcard-badge">HD</div>
+        <div class="dcard-name">${r.title}</div>
+      </div>`).join('')
+  }</div>`;
+}
+
+
+// ============================================================
+//  SETTINGS: font mode / language / family mode / match reminder
+// ============================================================
+const APP_FONT_FAMILY = 'AppFont4';   // خط التطبيق (LamaSans-ExtraBold)
+function applyAppFontMode(mode) {
+  localStorage.setItem('appFontMode', mode);
+  document.body.style.fontFamily = mode === 'app' ? `'${APP_FONT_FAMILY}', Arial, sans-serif` : '';
+  const l = document.getElementById('fontModeLabel');
+  if (l) l.textContent = mode === 'app' ? 'خط التطبيق' : 'الخط الافتراضي';
+}
+function toggleAppFont() {
+  applyAppFontMode((localStorage.getItem('appFontMode') || 'default') === 'app' ? 'default' : 'app');
+}
+
+const appLangNames = { ar: 'العربية', en: 'English' };
+function openLanguageSettings() { document.getElementById('languagePopup').style.display = 'flex'; }
+function closeLanguageSettings() { document.getElementById('languagePopup').style.display = 'none'; }
+function selectAppLang(code) {
+  localStorage.setItem('appLang', code);
+  document.getElementById('appLangLabel').textContent = appLangNames[code];
+  closeLanguageSettings();
+  showToast(code === 'ar' ? 'تم اختيار العربية' : 'English will be applied across the app soon');
+}
+
+function toggleFamilyMode(el) {
+  localStorage.setItem('familyMode', el.checked);
+  if (_moviesInited) renderSections('movieSections', MOVIE_SECTIONS, 'movie');
+  showToast(el.checked ? 'تم تفعيل وضع العائلة' : 'تم إيقاف وضع العائلة');
+}
+function toggleMatchReminder(el) {
+  localStorage.setItem('matchReminder', el.checked);
+  if (el.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission();
+  showToast(el.checked ? 'سيتم تنبيهك قبل المباراة بـ15 دقيقة' : 'تم إيقاف تذكير المباريات');
+}
+function initSettingsToggles() {
+  const map = { doNotDisturb: 'dndToggle', videoReminder: 'reminderToggle', familyMode: 'familyToggle', matchReminder: 'matchToggle' };
+  Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.checked = localStorage.getItem(k) === 'true'; });
+  const n = document.getElementById('notifToggle');
+  if (n) n.checked = !!(window.Notification && Notification.permission === 'granted');
+  const lang = localStorage.getItem('appLang') || 'ar';
+  document.getElementById('appLangLabel').textContent = appLangNames[lang];
+}
+
+function toggleNotifications(el) { if (el.checked && Notification && Notification.permission !== 'granted') Notification.requestPermission(); }
+function toggleDoNotDisturb(el) { localStorage.setItem('doNotDisturb', el.checked); }
+function toggleReminder(el) { localStorage.setItem('videoReminder', el.checked); }
+
+const fontSizeCycle = ['medium', 'large', 'small'];
+const fontSizeLabels = { medium: 'متوسط', large: 'كبير', small: 'صغير' };
+function applyFontSize(size) {
+  localStorage.setItem('appFontSize', size);
+  document.body.classList.remove('font-size-small', 'font-size-medium', 'font-size-large');
+  document.body.classList.add('font-size-' + size);
+  const label = document.getElementById('fontSizeLabel');
+  if (label) label.textContent = fontSizeLabels[size];
+}
+function cycleFontSize() {
+  const current = localStorage.getItem('appFontSize') || 'medium';
+  const idx = fontSizeCycle.indexOf(current);
+  const next = fontSizeCycle[(idx + 1) % fontSizeCycle.length];
+  applyFontSize(next);
+}
+
+function openVideoSettings() { document.getElementById('videoPopup').style.display = 'flex'; }
+function closeVideoSettings() { document.getElementById('videoPopup').style.display = 'none'; }
+function openClearStorage() { document.getElementById('clearStoragePopup').style.display = 'flex'; }
+function closeClearStorage() { document.getElementById('clearStoragePopup').style.display = 'none'; }
+
+function confirmClearStorage() {
+  try { localStorage.removeItem(TMDB_NAMED_CACHE_KEY); sessionStorage.clear(); } catch (e) {}
+  try { if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))); } catch (e) {}
+  closeClearStorage();
+  showToast('تم مسح التخزين المؤقت');
+}
+
+const popupMap = {
+  videoPopup: closeVideoSettings, languagePopup: closeLanguageSettings,
+  clearStoragePopup: closeClearStorage, editProfileModal: closeEditProfile,
+  deviceTypeModal: closeDeviceTypeSettings, newMsgModal: closeNewMsg
+};
+Object.keys(popupMap).forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) popupMap[id](); });
+});
+
+// ============================================================
+//  USER PROFILE + تسجيل الدخول بحساب جوجل (Firebase Auth)
+// ============================================================
+// ① أنشئ مشروعاً في https://console.firebase.google.com ثم Authentication → Sign-in method → فعّل Google
+// ② Project settings → Your apps → Web → انسخ القيم هنا:
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyA2mraisdo-7UvI4TfMkm5MZaZnHeDvz2s',
+  authDomain: 'nova-slate.firebaseapp.com',
+  projectId: 'nova-slate',
+  appId: '1:475529519577:web:707f671c7827996570f9c8'
+};
+
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = resolve; sc.onerror = () => reject(new Error(src));
+    document.head.appendChild(sc);
+  });
+}
+let _fbReady = null;
+function initFirebase() {
+  if (!FIREBASE_CONFIG.apiKey) return Promise.resolve(false);
+  if (_fbReady) return _fbReady;
+  const v = '10.12.2';
+  _fbReady = loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`)
+    .then(() => loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`))
+    .then(() => loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`).catch(() => {}))
+    .then(() => {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      try { if (firebase.firestore) firebase.firestore().settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+      firebase.auth().onAuthStateChanged(async user => {
+        if (user) {
+          const old = getUserProfile();
+          if (!old || old.uid !== user.uid) saveUserProfileData(profileFromGoogleUser(user));
+          renderAccountProfile();
+          await syncUserDoc();
+          renderAccountProfile();
+          startConvListener();
+        } else {
+          stopMessaging();
+          renderAccountProfile();
+        }
+      });
+      return true;
+    })
+    .catch(() => { _fbReady = null; return false; });
+  return _fbReady;
+}
+
+async function googleLogin() {
+  if (!FIREBASE_CONFIG.apiKey) { showToast('تسجيل الدخول بجوجل غير مفعّل بعد: أضف إعدادات Firebase'); return; }
+  const ok = await initFirebase();
+  if (!ok) { showToast('تعذّر الاتصال بخدمة جوجل، تأكد من الإنترنت'); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });   // يعرض قائمة الحسابات لاختيار الحساب
+  try {
+    await firebase.auth().signInWithPopup(provider);
+    showToast('تم تسجيل الدخول');
+  } catch (e) {
+    if (e.code === 'auth/popup-blocked') firebase.auth().signInWithRedirect(provider);
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') showToast('تعذّر تسجيل الدخول');
+  }
+}
+
+async function logoutUser() {
+  stopMessaging();
+  try { if (window.firebase && firebase.apps.length) await firebase.auth().signOut(); } catch (e) {}
+  try { localStorage.removeItem('userProfile'); } catch (e) {}
+  closeEditProfile();
+  renderAccountProfile();
+  showToast('تم تسجيل الخروج');
+}
+
+// ---------- بيانات الملف الشخصي (محفوظة محلياً) ----------
+function getUserProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem('userProfile') || 'null');
+    return (p && p.uid) ? p : null;     // تجاهل بيانات الحساب المحلي القديم
+  } catch (e) { return null; }
+}
+function saveUserProfileData(p) { try { localStorage.setItem('userProfile', JSON.stringify(p)); } catch (e) {} }
+
+function profileFromGoogleUser(u) {
+  const email = u.email || '';
+  let base = (email.split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+  if (base.length < 3) base = 'user' + Math.floor(1000 + Math.random() * 9000);
+  return { uid: u.uid, name: u.displayName || base, email, photo: u.photoURL || '', user: base, bio: '', link: '' };
+}
+function fullUsername(p) { return p.user; }
+
+function avatarHTML(p, big) {
+  if (p && p.photo) return `<img src="${escHtml(p.photo)}" alt="">`;
+  const letter = p && p.name ? escHtml(Array.from(p.name)[0].toUpperCase()) : '';
+  return letter || '<i class="fas fa-user" style="color:#888;"></i>';
+}
+
+function renderAccountProfile() {
+  const holder = document.getElementById('accountProfileView');
+  const page = document.getElementById('account');
+  if (!holder) return;
+  const p = getUserProfile();
+  page.classList.toggle('logged-out', !p);
+  if (p) {
+    let linkHTML = '';
+    if (p.link) { try { const u = new URL(p.link); linkHTML = `<a class="prof-link" href="${escHtml(u.href)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-link"></i> ${escHtml(u.host)}</a>`; } catch (e) {} }
+    holder.innerHTML = `
+      <div class="prof-avatar">${avatarHTML(p)}</div>
+      <div class="prof-name">${escHtml(p.name)}</div>
+      <div class="prof-user" onclick="copyUsername()">@${escHtml(fullUsername(p))}</div>
+      ${p.bio ? `<div class="prof-bio">${escHtml(p.bio)}</div>` : ''}
+      ${linkHTML ? `<div>${linkHTML}</div>` : ''}`;
+  } else {
+    holder.innerHTML = `
+      <div class="prof-avatar"><i class="fas fa-user" style="color:#888;"></i></div>
+      <div class="acc-login-btn" style="margin:6px 20px 0;" onclick="googleLogin()"><i class="fab fa-google"></i> تسجيل دخول</div>`;
+  }
+  renderMessages();
+}
+
+function copyUsername() {
+  const p = getUserProfile(); if (!p) return;
+  const u = fullUsername(p);
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => showToast('تم نسخ اسم المستخدم'), () => showToast(u));
+  else showToast(u);
+}
+
+// ---------- الرسائل (Firestore) ----------
+let _convUnsub = null, _chatUnsub = null, _convs = [], _userCache = {}, _curChat = null;
+
+function fsdb() { try { return (window.firebase && firebase.apps.length && firebase.firestore) ? firebase.firestore() : null; } catch (e) { return null; } }
+function myUid() { const p = getUserProfile(); return p ? p.uid : null; }
+function chatIdFor(a, b) { return [a, b].sort().join('_'); }
+function tsMillis(t) { return t && t.toMillis ? t.toMillis() : 0; }
+
+async function claimUsername(db, uid, name, old) {
+  const ref = db.collection('usernames').doc(name);
+  const oref = (old && old !== name) ? db.collection('usernames').doc(old) : null;
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const osnap = oref ? await tx.get(oref) : null;
+    if (snap.exists && snap.data().uid !== uid) throw new Error('taken');
+    if (!snap.exists) tx.set(ref, { uid });
+    if (osnap && osnap.exists && osnap.data().uid === uid) tx.delete(oref);
+  });
+}
+
+async function syncUserDoc() {
+  const p = getUserProfile(), db = fsdb();
+  if (!p || !db) return;
+  try {
+    const ref = db.collection('users').doc(p.uid);
+    const snap = await ref.get();
+    if (snap.exists) {
+      const d = snap.data();
+      Object.assign(p, { name: d.name || p.name, photo: d.photo || p.photo, user: d.user || p.user, bio: d.bio || '', link: d.link || '' });
+      saveUserProfileData(p);
+    } else {
+      let base = p.user, ok = false;
+      for (let i = 0; i < 6 && !ok; i++) {
+        try { await claimUsername(db, p.uid, p.user, null); ok = true; }
+        catch (e) { if (e.message !== 'taken') throw e; p.user = base.slice(0, 15) + Math.floor(100 + Math.random() * 900); }
+      }
+      saveUserProfileData(p);
+      await ref.set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '' });
+    }
+  } catch (e) { /* بدون اتصال: نكمل محلياً */ }
+}
+
+async function pushProfileToServer() {
+  const p = getUserProfile(), db = fsdb();
+  if (!p || !db) return;
+  try { await db.collection('users').doc(p.uid).set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '' }); } catch (e) {}
+}
+
+async function getUserDoc(uid) {
+  const c = _userCache[uid];
+  if (c && Date.now() - c.t < 300000) return c.d;
+  const db = fsdb(); if (!db) return c ? c.d : null;
+  try {
+    const snap = await db.collection('users').doc(uid).get();
+    const d = snap.exists ? snap.data() : { uid, name: 'مستخدم', photo: '', user: '' };
+    _userCache[uid] = { d, t: Date.now() };
+    return d;
+  } catch (e) { return c ? c.d : null; }
+}
+
+function stopMessaging() {
+  if (_convUnsub) { _convUnsub(); _convUnsub = null; }
+  if (_chatUnsub) { _chatUnsub(); _chatUnsub = null; }
+  _convs = []; _curChat = null;
+}
+
+function startConvListener() {
+  const db = fsdb(), uid = myUid();
+  if (!db || !uid) return;
+  if (_convUnsub) { _convUnsub(); _convUnsub = null; }
+  _convUnsub = db.collection('chats').where('members', 'array-contains', uid).onSnapshot(async snap => {
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })).filter(c => c.lastMessage);
+    list.sort((a, b) => tsMillis(b.lastAt) - tsMillis(a.lastAt));
+    await Promise.all(list.map(async c => {
+      c.otherUid = (c.members || []).find(m => m !== uid);
+      c.other = await getUserDoc(c.otherUid);
+    }));
+    _convs = list;
+    renderMessages();
+  }, () => {});
+}
+
+function getConversations() {
+  const uid = myUid();
+  return _convs.map(c => ({
+    id: c.id, name: (c.other && c.other.name) || 'مستخدم', photo: c.other && c.other.photo,
+    unread: (c.unread && c.unread[uid]) || 0, last: c.lastMessage || ''
+  }));
+}
+
+function renderMessages() {
+  const box = document.getElementById('msgList');
+  if (!box) return;
+  if (!getUserProfile()) {
+    box.innerHTML = `<div class="empty-state" style="padding:26px 20px;"><i class="fas fa-comment-dots" style="font-size:34px;"></i><p>سجّل الدخول لعرض الرسائل</p></div>`;
+    return;
+  }
+  const list = getConversations();
+  const newBtn = `<div class="msg-new" onclick="openNewMsg()"><i class="fas fa-pen"></i> رسالة جديدة</div>`;
+  if (!list.length) {
+    box.innerHTML = newBtn + `<div class="empty-state" style="padding:18px 20px 26px;"><i class="fas fa-comment-dots" style="font-size:34px;"></i><p>لا توجد رسائل بعد</p></div>`;
+    return;
+  }
+  box.innerHTML = newBtn + list.map(c => `
+    <div class="msg-row" onclick="openConversation('${escHtml(String(c.id))}')">
+      <div class="msg-av">${avatarHTML({ name: c.name, photo: c.photo })}</div>
+      <span class="msg-name">${escHtml(c.name)}<span class="msg-last">${escHtml(c.last)}</span></span>
+      ${c.unread ? `<span class="msg-badge">${c.unread > 99 ? '99+' : c.unread}</span>` : ''}
+    </div>`).join('');
+}
+
+// ---------- رسالة جديدة (بحث باسم المستخدم) ----------
+function openNewMsg() {
+  if (!getUserProfile()) { showToast('سجّل الدخول أولاً'); return; }
+  document.getElementById('nmUser').value = '';
+  document.getElementById('nmResult').innerHTML = '';
+  document.getElementById('newMsgModal').style.display = 'flex';
+}
+function closeNewMsg() { document.getElementById('newMsgModal').style.display = 'none'; }
+
+async function searchNewMsgUser() {
+  const name = document.getElementById('nmUser').value.trim().toLowerCase();
+  const out = document.getElementById('nmResult');
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">اكتب اسم مستخدم صحيح</p>'; return; }
+  const db = fsdb(); if (!db) { showToast('تعذّر الاتصال'); return; }
+  out.innerHTML = '<p style="color:#888;font-size:13px;text-align:center;margin-top:12px;">جارٍ البحث...</p>';
+  try {
+    const u = await db.collection('usernames').doc(name).get();
+    if (!u.exists) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">لا يوجد مستخدم بهذا الاسم</p>'; return; }
+    const uid = u.data().uid;
+    if (uid === myUid()) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">هذا حسابك أنت</p>'; return; }
+    const d = await getUserDoc(uid);
+    out.innerHTML = `<div class="nm-res">
+      <div class="msg-av">${avatarHTML(d)}</div>
+      <span class="msg-name">${escHtml(d.name)}<small>@${escHtml(d.user || name)}</small></span>
+      <span class="nm-go" onclick="startChatWith('${escHtml(uid)}')">مراسلة</span></div>`;
+  } catch (e) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">تعذّر البحث، حاول لاحقاً</p>'; }
+}
+
+function startChatWith(uid) { closeNewMsg(); openChat(chatIdFor(myUid(), uid), uid); }
+function openConversation(id) {
+  const c = _convs.find(x => x.id === id);
+  if (c) openChat(c.id, c.otherUid);
+}
+
+// ---------- شاشة المحادثة ----------
+function fitChatHeight() {
+  const w = document.getElementById('chatWrap'); if (!w) return;
+  const vv = window.visualViewport;
+  w.style.height = (vv ? vv.height : window.innerHeight) + 'px';
+  w.style.top = (vv ? vv.offsetTop : 0) + 'px';
+}
+function timeFmt(t) {
+  const ms = tsMillis(t); if (!ms) return '';
+  const d = new Date(ms), n = new Date();
+  const hm = d.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + ' ' + hm;
+}
+
+async function openChat(chatId, otherUid) {
+  const db = fsdb(), me = myUid();
+  if (!db || !me) { showToast('تعذّر الاتصال'); return; }
+  _curChat = { id: chatId, other: otherUid };
+  const od = await getUserDoc(otherUid) || { name: 'مستخدم', user: '', photo: '' };
+  document.getElementById('chatAv').innerHTML = avatarHTML(od);
+  document.getElementById('chatName').textContent = od.name;
+  document.getElementById('chatUser').textContent = od.user ? '@' + od.user : '';
+  document.getElementById('chatBody').innerHTML = '<div class="chat-empty">جارٍ التحميل...</div>';
+  document.getElementById('chatInput').value = '';
+  showPage('chat');
+  document.body.style.overflow = 'hidden';
+  fitChatHeight();
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', fitChatHeight); window.visualViewport.addEventListener('scroll', fitChatHeight); }
+  try { await db.collection('chats').doc(chatId).set({ members: [me, otherUid].sort() }, { merge: true }); } catch (e) { showToast('تعذّر فتح المحادثة'); closeChat(); return; }
+  if (_chatUnsub) _chatUnsub();
+  let first = true;
+  _chatUnsub = db.collection('chats').doc(chatId).collection('messages').orderBy('at').limitToLast(300).onSnapshot(snap => {
+    const body = document.getElementById('chatBody');
+    if (!_curChat || _curChat.id !== chatId) return;
+    const near = body.scrollHeight - body.scrollTop - body.clientHeight < 140;
+    const docs = snap.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+    body.innerHTML = docs.length ? docs.map(m => `<div class="bub ${m.from === me ? 'me' : 'them'}">${escHtml(m.text)}<small>${timeFmt(m.at)}</small></div>`).join('')
+                                 : '<div class="chat-empty">ابدأ المحادثة بإرسال رسالة</div>';
+    if (first || near) body.scrollTop = body.scrollHeight;
+    if (first || snap.docChanges().some(c => c.type === 'added' && c.doc.data().from !== me)) markChatRead();
+    first = false;
+  }, () => { showToast('لا تملك صلاحية عرض هذه المحادثة'); });
+}
+
+function markChatRead() {
+  const db = fsdb(), me = myUid();
+  if (!db || !me || !_curChat) return;
+  db.collection('chats').doc(_curChat.id).set({ members: [me, _curChat.other].sort(), unread: { [me]: 0 } }, { merge: true }).catch(() => {});
+}
+
+function closeChat() {
+  if (_chatUnsub) { _chatUnsub(); _chatUnsub = null; }
+  _curChat = null;
+  if (window.visualViewport) { window.visualViewport.removeEventListener('resize', fitChatHeight); window.visualViewport.removeEventListener('scroll', fitChatHeight); }
+  document.body.style.overflow = '';
+  showPage('account');
+}
+
+async function sendChatMessage() {
+  const db = fsdb(), me = myUid(), inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text || !_curChat || !db || !me) return;
+  inp.value = ''; inp.style.height = 'auto';
+  const { id, other } = _curChat, FV = firebase.firestore.FieldValue;
+  const chatRef = db.collection('chats').doc(id);
+  const batch = db.batch();
+  batch.set(chatRef.collection('messages').doc(), { from: me, text, at: FV.serverTimestamp() });
+  batch.set(chatRef, { members: [me, other].sort(), lastMessage: text.slice(0, 80), lastFrom: me, lastAt: FV.serverTimestamp(), unread: { [other]: FV.increment(1), [me]: 0 } }, { merge: true });
+  try { await batch.commit(); }
+  catch (e) { inp.value = text; showToast('تعذّر إرسال الرسالة'); }
+}
+
+// ---------- تغيير الصورة ----------
+function pickProfilePhoto() {
+  if (!getUserProfile()) { showToast('سجّل الدخول أولاً'); return; }
+  document.getElementById('profilePhotoInput').click();
+}
+function onProfilePhoto(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 256, c = document.createElement('canvas');
+      c.width = c.height = size;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+      const p = getUserProfile(); if (!p) return;
+      p.photo = c.toDataURL('image/jpeg', 0.85);
+      saveUserProfileData(p);
+      pushProfileToServer();
+      renderAccountProfile();
+      const ea = document.getElementById('editAvatar'); if (ea) ea.innerHTML = avatarHTML(p);
+      showToast('تم تغيير الصورة');
+    };
+    img.onerror = () => showToast('تعذّر قراءة الصورة');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+// ---------- تعديل الملف الشخصي ----------
+function openEditProfile() {
+  const p = getUserProfile();
+  if (!p) { showToast('سجّل الدخول أولاً'); return; }
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editUser').value = p.user || '';
+  document.getElementById('editBio').value = p.bio || '';
+  document.getElementById('editLink').value = p.link || '';
+  document.getElementById('editAvatar').innerHTML = avatarHTML(p);
+  document.getElementById('editProfileModal').style.display = 'flex';
+}
+function closeEditProfile() { document.getElementById('editProfileModal').style.display = 'none'; }
+
+async function submitEditProfile() {
+  const p = getUserProfile();
+  if (!p) return;
+  const name = document.getElementById('editName').value.trim();
+  const user = document.getElementById('editUser').value.trim();
+  const bio = document.getElementById('editBio').value.trim();
+  let link = document.getElementById('editLink').value.trim();
+  if (!name) { showToast('اكتب الاسم'); return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(user)) { showToast('اسم المستخدم: من 3 إلى 20 خانة (حروف إنجليزية صغيرة وأرقام و _)'); return; }
+  if (link) {
+    if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
+    try { const u = new URL(link); if (!/^https?:$/.test(u.protocol)) throw 0; link = u.href; }
+    catch (e) { showToast('الرابط غير صحيح'); return; }
+  }
+  const db = fsdb();
+  if (db && user !== p.user) {
+    try { await claimUsername(db, p.uid, user, p.user); }
+    catch (e) { showToast(e.message === 'taken' ? 'اسم المستخدم مستخدم، اختر اسماً آخر' : 'تعذّر حفظ اسم المستخدم، تحقق من الاتصال'); return; }
+  }
+  Object.assign(p, { name, user, bio, link });
+  saveUserProfileData(p);
+  pushProfileToServer();
+  closeEditProfile();
+  renderAccountProfile();
+  showToast('تم حفظ التعديلات');
+}
+
+let currentSeriesId = '';
+function openServerSheet(sid) {
+  currentSeriesId = sid;
+  document.getElementById('serverOverlay').style.display = 'block';
+  setTimeout(() => { document.getElementById('serverSheet').classList.add('open'); }, 10);
+}
+function closeServerSheet() {
+  document.getElementById('serverSheet').classList.remove('open');
+  setTimeout(() => { document.getElementById('serverOverlay').style.display = 'none'; }, 300);
+}
+function selectServer(val) {
+  if (currentSeriesId) { let label = document.getElementById('server-label-' + currentSeriesId); if (label) label.textContent = val; }
+  closeServerSheet();
+}
+
+// ============================================================
+//  MOVIES PAGE — سلايدر + أفلام مشهورة (من TMDB)
+// ============================================================
+const TMDB_TRENDING_MOVIE_URL = 'https://api.themoviedb.org/3/trending/movie/week';
+const TMDB_MOVIE_DETAILS_URL  = 'https://api.themoviedb.org/3/movie';
+
+let _moviesInited = false;
+const _movieTitles = {};
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function initMoviesPage() {
+  if (_moviesInited) return;
+  _moviesInited = true;
+  buildHero('movieHero', 'movie');
+  renderSections('movieSections', MOVIE_SECTIONS, 'movie');
+}
+
+// ============================================================
+//  HOME / MOVIES — سلايدر + أقسام (تقسيم على طريقة شاهد)
+// ============================================================
+const TMDB_BASE = 'https://api.themoviedb.org/3';
+const GULF = 'KW|AE|QA|BH|OM';
+const SERIES_SECTIONS = [
+  { title: 'الأكثر رواجاً',     trending: true },
+  { title: 'مسلسلات سعودية',    q: 'with_origin_country=SA' },
+  { title: 'مسلسلات خليجية',    q: 'with_origin_country=' + GULF },
+  { title: 'مسلسلات سورية',     q: 'with_origin_country=SY' },
+  { title: 'مسلسلات مصرية',     q: 'with_origin_country=EG' },
+  { title: 'مسلسلات لبنانية',   q: 'with_origin_country=LB' },
+  { title: 'مسلسلات تركية',     q: 'with_origin_country=TR' },
+  { title: 'مسلسلات كورية',     q: 'with_origin_country=KR' },
+  { title: 'مسلسلات أجنبية',    q: 'with_origin_country=US|GB' }
+];
+const MOVIE_SECTIONS = [
+  { title: 'الأكثر رواجاً',     trending: true },
+  { title: 'أفلام عربية',       q: 'with_original_language=ar' },
+  { title: 'أفلام سعودية',      q: 'with_origin_country=SA' },
+  { title: 'أفلام خليجية',      q: 'with_origin_country=' + GULF },
+  { title: 'أفلام سورية',       q: 'with_origin_country=SY' },
+  { title: 'أفلام مصرية',       q: 'with_origin_country=EG' },
+  { title: 'أفلام تركية',       q: 'with_origin_country=TR' },
+  { title: 'أفلام أمريكية',     q: 'with_origin_country=US' },
+  { title: 'أفلام كورية',       q: 'with_origin_country=KR' },
+  { title: 'أفلام هندية',       q: 'with_origin_country=IN' }
+];
+
+let _homeInited = false;
+function initHomePage() {
+  if (_homeInited) return;
+  _homeInited = true;
+  buildHero('homeHero', 'tv');
+  renderSections('homeSections', SERIES_SECTIONS, 'tv');
+}
+
+function openItem(kind, id) { if (kind === 'tv') openTMDBSeriesPage(id); else openTMDBMoviePage(id); }
+
+// ---------- hero slider ----------
+// صور احتياطية تظهر إذا تعذّر الاتصال بـ TMDB، حتى لا يختفي السلايدر
+const HERO_FALLBACK = [
+  "https://iili.io/q7tgUcF.jpg","https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp","https://i.postimg.cc/VN68Qhj3/sddefault.jpg",
+  "https://i.postimg.cc/WprPvgkF/byr.jpg","https://i.postimg.cc/Px5N7Kxx/88097b7f48a97b1d49844c32e3477ae7.jpg",
+  "https://i.postimg.cc/Y0J9hHx9/6f3a1110457c4e890668b37b0b10723c.jpg","https://i.postimg.cc/5250NDQL/f9349543cac852758a53681f650e446c.jpg",
+  "https://i.postimg.cc/6qG6sPNK/86fb92feac56044e7222b5f2950d2d4d.jpg"
+];
+
+function mountHero(root, slidesHTML) {
+  root.innerHTML = `<div class="hero-track">${slidesHTML.join('')}</div>
+    <div class="hero-dots">${slidesHTML.map((_, i) => `<div class="hero-dot${i === 0 ? ' active' : ''}"></div>`).join('')}</div>`;
+  root.classList.add('ready');
+  const track = root.querySelector('.hero-track');
+  const dots = root.querySelectorAll('.hero-dot');
+  const n = slidesHTML.length;
+  let idx = 0;
+  const go = i => {
+    idx = (i + n) % n;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    dots.forEach((d, k) => d.classList.toggle('active', k === idx));
+  };
+  let sx = null;
+  track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? idx + 1 : idx - 1);
+  });
+  setInterval(() => {
+    const pg = root.closest('.page');
+    if (pg && pg.classList.contains('active')) go(idx + 1);
+  }, 5000);
+}
+
+async function buildHero(rootId, kind) {
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  let slides = [];
+  try {
+    const res = await fetch(`${TMDB_BASE}/trending/${kind}/week?api_key=${TMDB_API_KEY}&language=ar`);
+    const data = await res.json();
+    const items = (data.results || []).filter(r => r.backdrop_path).slice(0, 7);
+    slides = items.map(r => {
+      const title = r.name || r.title || '';
+      if (kind === 'movie') _movieTitles[r.id] = title;
+      const year = (r.first_air_date || r.release_date || '').slice(0, 4);
+      const rate = r.vote_average ? '★ ' + r.vote_average.toFixed(1) : '';
+      const meta = [year, rate].filter(Boolean).join(' • ');
+      return `<div class="hero-slide" onclick="openItem('${kind}', ${r.id})">
+        <img src="${TMDB_IMG_BACKDROP}${r.backdrop_path}" alt="">
+        <div class="hero-grad"></div>
+        <div class="hero-info">
+          <span class="hero-tag">${kind === 'tv' ? 'مسلسل' : 'فيلم'}</span>
+          <div class="hero-title">${escHtml(title)}</div>
+          <div class="hero-meta">${escHtml(meta)}</div>
+        </div></div>`;
+    });
+  } catch (e) { /* نستخدم الصور الاحتياطية */ }
+  if (!slides.length) {
+    slides = HERO_FALLBACK.map(u => `<div class="hero-slide"><img src="${u}" alt=""><div class="hero-grad"></div></div>`);
+  }
+  mountHero(root, slides);
+}
+
+// ---------- sections (تحميل كسول عند الاقتراب من القسم) ----------
+function sectionCardHTML(r, kind) {
+  const title = r.name || r.title || '';
+  if (kind === 'movie') _movieTitles[r.id] = title;
+  return `
+  <div class="dcard" onclick="openItem('${kind}', ${r.id})">
+    <img src="${TMDB_IMG_POSTER}${r.poster_path}" alt="${escHtml(title)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/140x200/1a1a1a/F86C5E?text=%20'">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">${escHtml(title)}</div>
+  </div>`;
+}
+
+function renderSections(containerId, defs, kind) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = defs.map((d, i) => `
+    <div class="sec-block" data-idx="${i}">
+      <div class="section-header"><span></span><span class="section-title">${d.title}</span></div>
+      <div class="drama-cards"><div class="sec-loading">جاري التحميل...</div></div>
+    </div>`).join('');
+  const load = block => loadSection(block, defs[+block.dataset.idx], kind);
+  if (!('IntersectionObserver' in window)) { c.querySelectorAll('.sec-block').forEach(load); return; }
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); load(e.target); }
+  }), { rootMargin: '400px' });
+  c.querySelectorAll('.sec-block').forEach(b => io.observe(b));
+}
+
+async function loadSection(block, def, kind) {
+  const row = block.querySelector('.drama-cards');
+  try {
+    let url;
+    if (def.trending) {
+      url = `${TMDB_BASE}/trending/${kind}/week?api_key=${TMDB_API_KEY}&language=ar`;
+    } else {
+      url = `${TMDB_BASE}/discover/${kind}?api_key=${TMDB_API_KEY}&language=ar&include_adult=false&sort_by=popularity.desc&${def.q.replace(/\|/g, '%7C')}`;
+      if (kind === 'movie' && familyModeOn()) url += '&certification_country=US&certification.lte=PG-13&without_genres=27,10749';
+    }
+    const res = await fetch(url);
+    const data = await res.json();
+    const items = (data.results || []).filter(r => r.poster_path).slice(0, 20);
+    if (!items.length) { block.style.display = 'none'; return; }   // إخفاء القسم الفارغ
+    row.innerHTML = items.map(r => sectionCardHTML(r, kind)).join('');
+  } catch (e) {
+    row.innerHTML = '<div class="sec-loading">تعذّر التحميل</div>';
+  }
+}
+
+function familyModeOn() { return localStorage.getItem('familyMode') === 'true'; }
+
+// ---------- movie detail page ----------
+async function openTMDBMoviePage(id) {
+  const page = document.getElementById('tmdbSeries');
+  page.innerHTML = `<div style="text-align:center;margin-top:80px;color:#666;"><i class="fas fa-spinner fa-spin" style="font-size:30px;"></i></div>`;
+  showPage('tmdbSeries');
+  _currentSeriesContext = null;
+  try {
+    const res = await fetch(`${TMDB_MOVIE_DETAILS_URL}/${id}?api_key=${TMDB_API_KEY}&language=ar`);
+    const m = await res.json();
+    const title = m.title || _movieTitles[id] || 'فيلم';
+    _movieTitles[id] = title;
+    const poster = m.poster_path ? TMDB_IMG_POSTER + m.poster_path : 'https://placehold.co/300x450/1a1a1a/F86C5E?text=%20';
+    const overview = m.overview || 'لا يوجد وصف متاح حالياً.';
+    const meta = [];
+    if (m.release_date) meta.push(m.release_date.slice(0, 4));
+    if (m.runtime) meta.push(m.runtime + ' دقيقة');
+    if (m.genres && m.genres.length) meta.push(m.genres.slice(0, 3).map(g => g.name).join('، '));
+    page.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+        <i class="fas fa-chevron-right" onclick="goBack()" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+        <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">${escHtml(title)}</h2>
+        <div onclick="toggleFav(this)" data-fav-key="movie:${id}" data-fav-kind="movie" data-fav-id="${id}" data-fav-title="${escHtml(title)}" data-fav-img="${poster}" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+          <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+        </div>
+      </div>
+      <img src="${poster}" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;" onerror="this.onerror=null;this.src='https://placehold.co/300x450/1a1a1a/F86C5E?text=%20'">
+      <div style="margin-top:15px;">
+        <h3 style="font-size:18px;color:#fff;margin-bottom:6px;">${escHtml(title)}</h3>
+        ${meta.length ? `<p style="font-size:13px;color:#F86C5E;margin-bottom:8px;">${escHtml(meta.join(' • '))}</p>` : ''}
+        <p style="font-size:14px;color:#aaa;line-height:1.7;">${escHtml(overview)}</p>
+      </div>
+      <div class="ep-list">
+        <div class="ep-row" onclick="openQualityPickerTMDB(${id}, 0, _movieTitles[${id}])">
+          <img src="${poster}" class="ep-thumb" onerror="this.onerror=null;this.src='https://placehold.co/70x50/1a1a1a/F86C5E?text=%20'">
+          <div class="ep-info">
+            <span class="ep-title">${escHtml(title)}</span>
+            <span class="ep-num">تشغيل الفيلم</span>
+          </div>
+          <div class="ep-dl-btn" onclick="event.stopPropagation();showToast('تم إضافة الفيلم للتحميل')">
+            <i class="fas fa-arrow-down"></i>
+          </div>
+        </div>
+      </div>`;
+  } catch (e) {
+    page.innerHTML = `<div style="text-align:center;margin-top:80px;color:#666;">تعذّر تحميل بيانات الفيلم</div>`;
+  }
+}
+
+// ============================================================
+//  DEVICE LINKING (ربط الأجهزة) — WebRTC عبر PeerJS
+//  الهاتف = المضيف (يُنشئ الكود)، الشاشة = المستقبل (تكتب الكود)
+// ============================================================
+const CAST_PREFIX = 'novaslate-';
+const CAST_TTL_MS = 15 * 60 * 1000;
+const CAST = {
+  peer: null, role: null, code: null, expiresAt: 0, expTimer: null,
+  devices: {},        // id -> { conn, name, kind, last }
+  selected: null, link: null, linkName: '',
+  hostConn: null, hb: null, watch: null, stateTimer: null
+};
+
+function loadPeerJS() {
+  return new Promise((resolve, reject) => {
+    if (window.Peer) return resolve();
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    sc.onload = () => resolve();
+    sc.onerror = () => reject(new Error('peerjs'));
+    document.head.appendChild(sc);
+  });
+}
+
+function castDeviceInfo() {
+  const ua = navigator.userAgent || '';
+  let kind = 'screen', label = 'شاشة';
+  if (/SmartTV|Tizen|Web0S|WebOS|AppleTV|CrKey|BRAVIA|HbbTV|AFT/i.test(ua)) { kind = 'screen'; label = 'شاشة'; }
+  else if (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) { kind = 'tablet'; label = 'جهاز لوحي'; }
+  else if (/iPhone|Android|Mobi/i.test(ua)) { kind = 'phone'; label = 'هاتف'; }
+  let br = 'متصفح';
+  if (/Edg\//.test(ua)) br = 'Edge'; else if (/OPR\//.test(ua)) br = 'Opera';
+  else if (/Firefox/.test(ua)) br = 'Firefox'; else if (/Chrome|CriOS/.test(ua)) br = 'Chrome';
+  else if (/Safari/.test(ua)) br = 'Safari';
+  return { kind, name: `${label} • ${br}` };
+}
+const castIcons = { tablet: 'fa-tablet-alt', phone: 'fa-mobile-alt', screen: 'fa-tv' };
+
+function castCleanCode(v) { return (v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function castRandomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = ''; for (let i = 0; i < 7; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return c;
+}
+
+// ---------- UI ----------
+function castPageOpened() { castRenderUI(); }
+
+function castRenderUI() {
+  const box = document.getElementById('castDevices');
+  if (!box) return;
+  const btn = document.getElementById('castLinkBtn');
+  const unlink = document.getElementById('castUnlink');
+  const status = document.getElementById('linkStatusLabel');
+  let html = '';
+  if (CAST.link) {
+    html = `<div class="dl-dev selected"><i class="fas ${castIcons[CAST.linkKind] || 'fa-tv'}"></i><span>${escHtml(CAST.linkName)}</span><span class="dl-state">مربوط ✓</span></div>`;
+    btn.classList.remove('ready'); btn.textContent = 'مربوط';
+    unlink.style.display = 'block';
+    if (status) status.textContent = 'مربوط';
+  } else {
+    unlink.style.display = 'none';
+    btn.textContent = 'ربط';
+    if (status) status.textContent = '';
+    if (CAST.role === 'host') {
+      const ids = Object.keys(CAST.devices);
+      html = ids.map(id => {
+        const d = CAST.devices[id];
+        return `<div class="dl-dev${CAST.selected === id ? ' selected' : ''}" onclick="selectCastDevice('${id}')"><i class="fas ${castIcons[d.kind] || 'fa-tv'}"></i><span>${escHtml(d.name)}</span></div>`;
+      }).join('');
+    }
+    btn.classList.toggle('ready', !!CAST.selected);
+  }
+  box.innerHTML = html;
+}
+
+function selectCastDevice(id) {
+  CAST.selected = (CAST.selected === id) ? null : id;
+  castRenderUI();
+}
+
+function castTickCreateLabel() {
+  const sub = document.getElementById('castCreateSub');
+  if (!sub) return;
+  if (!CAST.expiresAt || CAST.link) { sub.textContent = CAST.link ? 'مربوط' : 'متاح لمدة 15 دقيقة'; return; }
+  const left = Math.max(0, CAST.expiresAt - Date.now());
+  const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+  sub.textContent = `باقي ${m}:${String(sec).padStart(2, '0')}`;
+}
+
+// ---------- host (الهاتف) ----------
+async function createCastCode() {
+  if (CAST.link) { showToast('الجهاز مربوط حالياً، افصل الربط أولاً'); return; }
+  const input = document.getElementById('castCodeInput');
+  let code = castCleanCode(input.value);
+  if (code && code.length !== 7) { showToast('يجب أن يكون الرمز مكوّناً من 7 خانات'); return; }
+  if (!code) code = castRandomCode();
+  input.value = code;
+  try { await loadPeerJS(); } catch (e) { showToast('تعذّر تحميل خدمة الربط، تأكد من اتصالك بالإنترنت'); return; }
+  castDestroyPeer();
+  CAST.role = 'host'; CAST.code = code; CAST.devices = {}; CAST.selected = null;
+  const peer = new Peer(CAST_PREFIX + code);
+  CAST.peer = peer;
+  peer.on('open', () => {
+    CAST.expiresAt = Date.now() + CAST_TTL_MS;
+    clearInterval(CAST.expTimer);
+    CAST.expTimer = setInterval(() => {
+      castTickCreateLabel();
+      if (!CAST.link && Date.now() >= CAST.expiresAt) {
+        castDestroyPeer(); CAST.role = null; CAST.expiresAt = 0;
+        castRenderUI(); castTickCreateLabel();
+        showToast('انتهت صلاحية الكود');
+      }
+    }, 1000);
+    castTickCreateLabel(); castRenderUI();
+    showToast('تم إنشاء الكود ' + code);
+  });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') showToast('هذا الرمز مستخدم، جرّب رمزاً آخر');
+    else showToast('تعذّر إنشاء الكود، حاول مرة أخرى');
+    castDestroyPeer(); CAST.role = null; castRenderUI();
+  });
+  peer.on('connection', conn => {
+    conn.on('data', msg => castHostOnData(conn, msg));
+    conn.on('close', () => castHostConnClosed(conn));
+  });
+}
+
+function castHostOnData(conn, msg) {
+  if (!msg) return;
+  if (msg.type === 'hello') {
+    if (CAST.link) { try { conn.send({ type: 'busy' }); conn.close(); } catch (e) {} return; }
+    CAST.devices[conn.peer] = { conn, name: msg.name || 'شاشة', kind: msg.kind || 'screen', last: Date.now() };
+    castRenderUI();
+  } else if (msg.type === 'ping') {
+    if (CAST.devices[conn.peer]) CAST.devices[conn.peer].last = Date.now();
+    if (CAST.link && CAST.link.peer === conn.peer) CAST.linkLast = Date.now();
+  } else if (msg.type === 'bye') {
+    castHostConnClosed(conn);
+  }
+}
+
+function castHostConnClosed(conn) {
+  if (CAST.link && CAST.link.peer === conn.peer) { castHostDisconnected(); return; }
+  delete CAST.devices[conn.peer];
+  if (CAST.selected === conn.peer) CAST.selected = null;
+  castRenderUI();
+}
+
+function castConfirmLink() {
+  const d = CAST.devices[CAST.selected];
+  if (!d) return;
+  CAST.link = d.conn; CAST.linkName = d.name; CAST.linkKind = d.kind; CAST.linkLast = Date.now();
+  Object.keys(CAST.devices).forEach(id => { if (id !== CAST.selected) { try { CAST.devices[id].conn.close(); } catch (e) {} } });
+  CAST.devices = {}; CAST.selected = null;
+  clearInterval(CAST.expTimer); CAST.expTimer = null; CAST.expiresAt = 0;
+  try { CAST.link.send({ type: 'linked' }); } catch (e) {}
+  // مراقبة الاتصال + دفع حالة المشغّل كل ثانية
+  clearInterval(CAST.watch);
+  CAST.watch = setInterval(() => {
+    if (CAST.link && Date.now() - CAST.linkLast > 9000) castHostDisconnected();
+  }, 3000);
+  clearInterval(CAST.stateTimer);
+  CAST.stateTimer = setInterval(castPushState, 1000);
+  castPushState();
+  castRenderUI(); castTickCreateLabel();
+  showToast('تم الربط مع ' + CAST.linkName);
+}
+
+function castHostDisconnected() {
+  clearInterval(CAST.watch); clearInterval(CAST.stateTimer);
+  CAST.link = null; CAST.linkName = '';
+  castDestroyPeer(); CAST.role = null; CAST.expiresAt = 0;
+  castRenderUI(); castTickCreateLabel();
+  showToast('تم فصل الربط');
+}
+
+function castUnlink() {
+  if (CAST.link) { try { CAST.link.send({ type: 'bye' }); } catch (e) {} }
+  castHostDisconnected();
+}
+
+function castPushState() {
+  if (!CAST.link || !CAST.link.open) return;
+  const open = document.getElementById('videoPlayerPage').classList.contains('open');
+  const msg = open ? {
+    type: 'state', open: true,
+    title: document.getElementById('vpSeriesName').textContent,
+    ep: document.getElementById('vpEpLabel').textContent,
+    quality: document.getElementById('vpQualityBadge').textContent,
+    playing: _vpIsPlaying, cur: _vpCurrentSec, total: _vpTotalSec
+  } : { type: 'state', open: false };
+  try { CAST.link.send(msg); } catch (e) {}
+}
+
+function castDestroyPeer() {
+  clearInterval(CAST.expTimer); CAST.expTimer = null;
+  if (CAST.peer) { try { CAST.peer.destroy(); } catch (e) {} CAST.peer = null; }
+}
+
+// ---------- زر ربط ----------
+function castLinkButton() {
+  if (CAST.link) { showToast('الجهاز مربوط حالياً'); return; }
+  if (CAST.selected) { castConfirmLink(); return; }
+  const code = castCleanCode(document.getElementById('castCodeInput').value);
+  if (CAST.role === 'host' && CAST.code === code) { showToast(Object.keys(CAST.devices).length ? 'اختر اسم الجهاز أولاً' : 'بانتظار ظهور الشاشة...'); return; }
+  if (code.length !== 7) { showToast('اكتب الرمز المكوّن من 7 خانات'); return; }
+  castJoin(code);
+}
+
+// ---------- receiver (الشاشة) ----------
+async function castJoin(code) {
+  try { await loadPeerJS(); } catch (e) { castJoinFailed('تعذّر تحميل خدمة الربط، تأكد من اتصالك بالإنترنت'); return; }
+  castDestroyPeer();
+  CAST.role = 'receiver';
+  const info = castDeviceInfo();
+  const peer = new Peer();
+  CAST.peer = peer;
+  peer.on('open', () => {
+    const conn = peer.connect(CAST_PREFIX + code, { reliable: true });
+    CAST.hostConn = conn;
+    let opened = false;
+    conn.on('open', () => {
+      opened = true; CAST.fallback = null;
+      conn.send({ type: 'hello', name: info.name, kind: info.kind });
+      castReceiverShow('بانتظار الربط من الهاتف...');
+      clearInterval(CAST.hb);
+      CAST.hb = setInterval(() => { try { conn.send({ type: 'ping' }); } catch (e) {} }, 2000);
+    });
+    conn.on('data', msg => castReceiverOnData(msg));
+    conn.on('close', () => { if (opened) castReceiverEnded('تم فصل الربط'); });
+    setTimeout(() => { if (!opened && CAST.role === 'receiver') castJoinFailed('الرمز غير صحيح أو منتهي الصلاحية'); }, 6000);
+  });
+  peer.on('error', err => {
+    castJoinFailed(err.type === 'peer-unavailable' ? 'الرمز غير صحيح أو منتهي الصلاحية' : 'تعذّر الاتصال');
+  });
+}
+
+function castReceiverShow(waitText) {
+  document.getElementById('castRecv').classList.add('open');
+  document.getElementById('castRecvWait').textContent = waitText;
+  document.getElementById('castRecvWait').style.display = 'block';
+  document.getElementById('castRecvView').style.display = 'none';
+}
+
+function castReceiverOnData(msg) {
+  if (!msg) return;
+  if (msg.type === 'busy') castJoinFailed('هذا الرمز مربوط بجهاز آخر');
+  else if (msg.type === 'linked') castReceiverShow('انتظر قليلاً');
+  else if (msg.type === 'bye') castReceiverEnded('تم فصل الربط');
+  else if (msg.type === 'state') {
+    const wait = document.getElementById('castRecvWait'), view = document.getElementById('castRecvView');
+    if (!msg.open) { wait.textContent = 'انتظر قليلاً'; wait.style.display = 'block'; view.style.display = 'none'; return; }
+    wait.style.display = 'none'; view.style.display = 'flex';
+    document.getElementById('crvTitle').textContent = msg.title || '';
+    document.getElementById('crvEp').textContent = msg.ep || '';
+    document.getElementById('crvQ').textContent = msg.quality || '';
+    document.getElementById('crvIcon').className = msg.playing ? 'fas fa-play' : 'fas fa-pause';
+    document.getElementById('crvFill').style.width = (msg.total ? (msg.cur / msg.total) * 100 : 0) + '%';
+    document.getElementById('crvTime').textContent = formatTime(msg.cur || 0) + ' / ' + formatTime(msg.total || 0);
+  }
+}
+
+function castReceiverEnded(toastMsg) {
+  clearInterval(CAST.hb); CAST.hb = null;
+  document.getElementById('castRecv').classList.remove('open');
+  castDestroyPeer();
+  CAST.role = null; CAST.hostConn = null;
+  if (toastMsg) showToast(toastMsg);
+}
+function castReceiverExit() {
+  try { if (CAST.hostConn) CAST.hostConn.send({ type: 'bye' }); } catch (e) {}
+  castReceiverEnded('تم فصل الربط');
+}
+
+window.addEventListener('beforeunload', () => {
+  try {
+    if (CAST.role === 'receiver' && CAST.hostConn) CAST.hostConn.send({ type: 'bye' });
+    if (CAST.role === 'host' && CAST.link) CAST.link.send({ type: 'bye' });
+  } catch (e) {}
+});
+
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
