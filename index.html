@@ -272,7 +272,8 @@ input:checked + .slider:before{transform:translateX(-20px);}
 .qbox{flex:1;background:#1e1e1e;border-radius:14px;padding:18px 15px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;}
 
 /* ===== PROFILE (الحساب) ===== */
-#account{background:linear-gradient(180deg,rgba(248,108,94,0.22) 0,rgba(17,17,17,0) 360px);}
+#account,#userProfile{background:linear-gradient(180deg,rgba(248,108,94,0.22) 0,rgba(17,17,17,0) 360px);}
+.bell-badge{display:none;position:absolute;top:-7px;right:-9px;min-width:17px;height:17px;border-radius:9px;background:#F86C5E;color:#fff;font-size:10px;font-weight:bold;align-items:center;justify-content:center;padding:0 4px;font-family:Arial,sans-serif;}
 .prof-top{display:flex;direction:ltr;align-items:center;gap:24px;padding:6px 8px;font-size:22px;color:#fff;}
 .prof-top i{cursor:pointer;}
 .prof-head{position:relative;text-align:center;margin:30px 0 26px;}
@@ -450,6 +451,7 @@ input:checked + .slider:before{transform:translateX(-20px);}
     <input type="search" id="exploreSearch" placeholder="ابحث عن مسلسل أو فيلم..." enterkeyhint="search" autocomplete="off" oninput="sbarToggle(this)" onkeydown="if(event.key==='Enter')searchExplore()">
     <i class="fas fa-times-circle sbar-clear" onclick="sbarClear(this)"></i>
   </div>
+  <div id="exploreUser"></div>
   <div id="searchResults" class="search-results"></div>
 </div>
 
@@ -477,7 +479,7 @@ input:checked + .slider:before{transform:translateX(-20px);}
 <div id="account" class="page logged-out">
   <div class="prof-top">
     <i class="fas fa-ellipsis-h" id="profDots" onclick="openEditProfile()"></i>
-    <i class="fas fa-bell" onclick="showPage('notifications')"></i>
+    <span style="position:relative;display:inline-block;"><i class="fas fa-bell" onclick="showPage('notifications')"></i><span id="bellBadge" class="bell-badge"></span></span>
   </div>
   <div class="prof-head">
     <div class="prof-cam" onclick="pickProfilePhoto()"><i class="fas fa-camera"></i></div>
@@ -512,7 +514,15 @@ input:checked + .slider:before{transform:translateX(-20px);}
     <h2>الإشعارات</h2>
     <i class="fas fa-chevron-left dl-back" onclick="showPage('account')"></i>
   </div>
-  <div class="empty-state"><i class="fas fa-bell"></i><p>لا توجد إشعارات حالياً</p></div>
+  <div id="notifList"><div class="empty-state"><i class="fas fa-bell"></i><p>لا توجد إشعارات حالياً</p></div></div>
+</div>
+
+<div id="userProfile" class="page">
+  <div class="dl-head">
+    <h2>الملف الشخصي</h2>
+    <i class="fas fa-chevron-left dl-back" onclick="goBack()"></i>
+  </div>
+  <div class="prof-head" style="margin-top:10px;"><div id="upView"></div></div>
 </div>
 
 
@@ -528,16 +538,6 @@ input:checked + .slider:before{transform:translateX(-20px);}
       <textarea id="chatInput" rows="1" placeholder="اكتب رسالة..." maxlength="2000" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
       <div class="chat-send" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></div>
     </div>
-  </div>
-</div>
-
-<div id="newMsgModal" class="video-popup">
-  <div class="video-box">
-    <h3>رسالة جديدة</h3>
-    <input type="text" id="nmUser" class="ep-field" placeholder="اكتب اسم المستخدم" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left;margin-bottom:0;" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')" onkeydown="if(event.key==='Enter')searchNewMsgUser()">
-    <button class="close-video" onclick="searchNewMsgUser()" style="background:#F86C5E;">بحث</button>
-    <div id="nmResult"></div>
-    <button class="close-video" onclick="closeNewMsg()" style="background:#252525;color:#aaa;margin-top:8px;">إغلاق</button>
   </div>
 </div>
 
@@ -954,6 +954,7 @@ input:checked + .slider:before{transform:translateX(-20px);}
     <input type="text" id="editName" class="ep-field" placeholder="الاسم" maxlength="30">
     <input type="text" id="editUser" class="ep-field" placeholder="اسم المستخدم (إنجليزي)" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left;" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
     <textarea id="editBio" class="ep-field" placeholder="نبذة عنك (اختياري)" maxlength="120" rows="2"></textarea>
+    <select id="editMsgMode" class="ep-field"><option value="request">الرسائل: بعد موافقتي (طلب مراسلة)</option><option value="open">الرسائل: مفتوحة للجميع</option></select>
     <input type="text" id="editLink" class="ep-field" placeholder="رابط (اختياري)" autocapitalize="off" style="direction:ltr;text-align:left;">
     <button class="close-video" onclick="submitEditProfile()" style="background:#F86C5E;margin-top:0;">حفظ</button>
     <button class="close-video" onclick="closeEditProfile()" style="background:#252525;color:#aaa;margin-top:8px;">إلغاء</button>
@@ -1824,7 +1825,15 @@ function renderStories() {
 async function searchExplore() {
   const query = document.getElementById('exploreSearch').value.trim();
   const resultsEl = document.getElementById('searchResults');
-  if (!query) { resultsEl.innerHTML = 'اكتب اسم مسلسل أو فيلم للبحث'; return; }
+  if (!query) { document.getElementById('exploreUser').innerHTML = ''; resultsEl.innerHTML = 'اكتب اسم مسلسل أو فيلم للبحث'; return; }
+  const hitP = showUserHit(query);
+  if (query[0] === '@') {
+    resultsEl.innerHTML = '';
+    const r = await hitP;
+    if (r === 'login') resultsEl.innerHTML = 'سجّل الدخول للبحث عن المستخدمين';
+    else if (r === 'none') resultsEl.innerHTML = 'لا يوجد مستخدم بهذا الاسم';
+    return;
+  }
   resultsEl.innerHTML = '<div style="text-align:center;padding:20px;color:#666;"><i class="fas fa-spinner fa-spin"></i></div>';
 
   const results = [];
@@ -1856,7 +1865,8 @@ async function searchExplore() {
   } catch (e) { /* تجاهل فشل الشبكة والاكتفاء بالنتائج المحلية إن وجدت */ }
 
   if (!results.length) {
-    resultsEl.innerHTML = `لا توجد نتائج لـ "${query}"`;
+    const hr = await hitP;
+    resultsEl.innerHTML = hr === 'found' ? '' : `لا توجد نتائج لـ "${query}"`;
     return;
   }
 
@@ -1949,7 +1959,7 @@ function confirmClearStorage() {
 const popupMap = {
   videoPopup: closeVideoSettings, languagePopup: closeLanguageSettings,
   clearStoragePopup: closeClearStorage, editProfileModal: closeEditProfile,
-  deviceTypeModal: closeDeviceTypeSettings, newMsgModal: closeNewMsg
+  deviceTypeModal: closeDeviceTypeSettings
 };
 Object.keys(popupMap).forEach(id => {
   document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) popupMap[id](); });
@@ -1994,6 +2004,7 @@ function initFirebase() {
           await syncUserDoc();
           renderAccountProfile();
           startConvListener();
+          startReqListener();
         } else {
           stopMessaging();
           renderAccountProfile();
@@ -2083,7 +2094,7 @@ function copyUsername() {
 }
 
 // ---------- الرسائل (Firestore) ----------
-let _convUnsub = null, _chatUnsub = null, _convs = [], _userCache = {}, _curChat = null;
+let _convUnsub = null, _chatUnsub = null, _reqUnsub = null, _convs = [], _reqIn = [], _userCache = {}, _curChat = null;
 
 function fsdb() { try { return (window.firebase && firebase.apps.length && firebase.firestore) ? firebase.firestore() : null; } catch (e) { return null; } }
 function myUid() { const p = getUserProfile(); return p ? p.uid : null; }
@@ -2110,7 +2121,7 @@ async function syncUserDoc() {
     const snap = await ref.get();
     if (snap.exists) {
       const d = snap.data();
-      Object.assign(p, { name: d.name || p.name, photo: d.photo || p.photo, user: d.user || p.user, bio: d.bio || '', link: d.link || '' });
+      Object.assign(p, { name: d.name || p.name, photo: d.photo || p.photo, user: d.user || p.user, bio: d.bio || '', link: d.link || '', msgMode: d.msgMode || 'request' });
       saveUserProfileData(p);
     } else {
       let base = p.user, ok = false;
@@ -2119,7 +2130,8 @@ async function syncUserDoc() {
         catch (e) { if (e.message !== 'taken') throw e; p.user = base.slice(0, 15) + Math.floor(100 + Math.random() * 900); }
       }
       saveUserProfileData(p);
-      await ref.set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '' });
+      p.msgMode = p.msgMode || 'request'; saveUserProfileData(p);
+      await ref.set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '', msgMode: p.msgMode });
     }
   } catch (e) { /* بدون اتصال: نكمل محلياً */ }
 }
@@ -2127,7 +2139,7 @@ async function syncUserDoc() {
 async function pushProfileToServer() {
   const p = getUserProfile(), db = fsdb();
   if (!p || !db) return;
-  try { await db.collection('users').doc(p.uid).set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '' }); } catch (e) {}
+  try { await db.collection('users').doc(p.uid).set({ uid: p.uid, name: p.name, photo: p.photo || '', user: p.user, bio: p.bio || '', link: p.link || '', msgMode: p.msgMode || 'request' }); } catch (e) {}
 }
 
 async function getUserDoc(uid) {
@@ -2145,7 +2157,9 @@ async function getUserDoc(uid) {
 function stopMessaging() {
   if (_convUnsub) { _convUnsub(); _convUnsub = null; }
   if (_chatUnsub) { _chatUnsub(); _chatUnsub = null; }
-  _convs = []; _curChat = null;
+  if (_reqUnsub) { _reqUnsub(); _reqUnsub = null; }
+  _convs = []; _reqIn = []; _curChat = null;
+  try { renderNotifications(); } catch (e) {}
 }
 
 function startConvListener() {
@@ -2180,12 +2194,11 @@ function renderMessages() {
     return;
   }
   const list = getConversations();
-  const newBtn = `<div class="msg-new" onclick="openNewMsg()"><i class="fas fa-pen"></i> رسالة جديدة</div>`;
   if (!list.length) {
-    box.innerHTML = newBtn + `<div class="empty-state" style="padding:18px 20px 26px;"><i class="fas fa-comment-dots" style="font-size:34px;"></i><p>لا توجد رسائل بعد</p></div>`;
+    box.innerHTML = `<div class="empty-state" style="padding:26px 20px;"><i class="fas fa-comment-dots" style="font-size:34px;"></i><p>لا توجد رسائل بعد<br>ابحث عن اسم المستخدم من محرك البحث لبدء محادثة</p></div>`;
     return;
   }
-  box.innerHTML = newBtn + list.map(c => `
+  box.innerHTML = list.map(c => `
     <div class="msg-row" onclick="openConversation('${escHtml(String(c.id))}')">
       <div class="msg-av">${avatarHTML({ name: c.name, photo: c.photo })}</div>
       <span class="msg-name">${escHtml(c.name)}<span class="msg-last">${escHtml(c.last)}</span></span>
@@ -2193,38 +2206,134 @@ function renderMessages() {
     </div>`).join('');
 }
 
-// ---------- رسالة جديدة (بحث باسم المستخدم) ----------
-function openNewMsg() {
-  if (!getUserProfile()) { showToast('سجّل الدخول أولاً'); return; }
-  document.getElementById('nmUser').value = '';
-  document.getElementById('nmResult').innerHTML = '';
-  document.getElementById('newMsgModal').style.display = 'flex';
-}
-function closeNewMsg() { document.getElementById('newMsgModal').style.display = 'none'; }
-
-async function searchNewMsgUser() {
-  const name = document.getElementById('nmUser').value.trim().toLowerCase();
-  const out = document.getElementById('nmResult');
-  if (!/^[a-z0-9_]{3,20}$/.test(name)) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">اكتب اسم مستخدم صحيح</p>'; return; }
-  const db = fsdb(); if (!db) { showToast('تعذّر الاتصال'); return; }
-  out.innerHTML = '<p style="color:#888;font-size:13px;text-align:center;margin-top:12px;">جارٍ البحث...</p>';
+// ---------- بحث المستخدمين + صفحة الشخص + طلبات المراسلة ----------
+let _hitToken = 0;
+async function showUserHit(q) {
+  const box = document.getElementById('exploreUser');
+  const my = ++_hitToken;
+  box.innerHTML = '';
+  const at = q[0] === '@';
+  const name = (at ? q.slice(1) : q).toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) return at ? 'none' : 'skip';
+  if (!getUserProfile()) return at ? 'login' : 'skip';
+  await initFirebase();
+  const db = fsdb(); if (!db) return 'skip';
   try {
     const u = await db.collection('usernames').doc(name).get();
-    if (!u.exists) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">لا يوجد مستخدم بهذا الاسم</p>'; return; }
-    const uid = u.data().uid;
-    if (uid === myUid()) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">هذا حسابك أنت</p>'; return; }
-    const d = await getUserDoc(uid);
-    out.innerHTML = `<div class="nm-res">
+    if (!u.exists) return 'none';
+    const d = await getUserDoc(u.data().uid);
+    if (my !== _hitToken || !d) return 'skip';
+    box.innerHTML = `<div class="nm-res" onclick="openUserProfile('${escHtml(u.data().uid)}')" style="cursor:pointer;margin:0 0 18px;">
       <div class="msg-av">${avatarHTML(d)}</div>
       <span class="msg-name">${escHtml(d.name)}<small>@${escHtml(d.user || name)}</small></span>
-      <span class="nm-go" onclick="startChatWith('${escHtml(uid)}')">مراسلة</span></div>`;
-  } catch (e) { out.innerHTML = '<p style="color:#ff6b6b;font-size:13px;text-align:center;margin-top:12px;">تعذّر البحث، حاول لاحقاً</p>'; }
+      <i class="fas fa-chevron-left" style="color:#666;"></i></div>`;
+    return 'found';
+  } catch (e) { return 'skip'; }
 }
 
-function startChatWith(uid) { closeNewMsg(); openChat(chatIdFor(myUid(), uid), uid); }
-function openConversation(id) {
-  const c = _convs.find(x => x.id === id);
-  if (c) openChat(c.id, c.otherUid);
+async function relationState(uid, d) {
+  if ((d.msgMode || 'request') === 'open') return 'open';
+  const db = fsdb(), me = myUid();
+  try {
+    const [a, b] = await Promise.all([db.collection('requests').doc(me + '_' + uid).get(), db.collection('requests').doc(uid + '_' + me).get()]);
+    if ((a.exists && a.data().status === 'accepted') || (b.exists && b.data().status === 'accepted')) return 'open';
+    if (b.exists) return 'incoming';
+    if (a.exists) return 'sent';
+    return 'none';
+  } catch (e) { return 'none'; }
+}
+
+async function openUserProfile(uid) {
+  if (uid === myUid()) { showPage('account'); return; }
+  delete _userCache[uid];
+  showPage('userProfile');
+  const v = document.getElementById('upView');
+  v.innerHTML = '<div style="color:#666;padding:40px 0;"><i class="fas fa-spinner fa-spin"></i></div>';
+  const d = await getUserDoc(uid);
+  if (!d) { v.innerHTML = '<div style="color:#666;padding:40px 0;">تعذّر تحميل الملف الشخصي</div>'; return; }
+  renderUserProfile(uid, d, await relationState(uid, d));
+}
+
+function renderUserProfile(uid, d, state) {
+  let linkHTML = '';
+  if (d.link) { try { const u = new URL(d.link); if (/^https?:$/.test(u.protocol)) linkHTML = `<a class="prof-link" href="${escHtml(u.href)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-link"></i> ${escHtml(u.host)}</a>`; } catch (e) {} }
+  const btn = {
+    open:     ['مراسلة', 'fa-comment', `startChatFromProfile('${escHtml(uid)}')`],
+    none:     ['طلب مراسلة', 'fa-user-plus', `sendMsgRequest('${escHtml(uid)}')`],
+    sent:     ['تم إرسال الطلب', 'fa-clock', `showToast('بانتظار موافقته على الطلب')`],
+    incoming: ['قبول طلب المراسلة', 'fa-check', `acceptMsgRequest('${escHtml(uid)}', true)`]
+  }[state] || ['طلب مراسلة', 'fa-user-plus', `sendMsgRequest('${escHtml(uid)}')`];
+  document.getElementById('upView').innerHTML = `
+    <div class="prof-avatar">${avatarHTML(d)}</div>
+    <div class="prof-name">${escHtml(d.name)}</div>
+    <div class="prof-user">@${escHtml(d.user || '')}</div>
+    ${d.bio ? `<div class="prof-bio">${escHtml(d.bio)}</div>` : ''}
+    ${linkHTML ? `<div>${linkHTML}</div>` : ''}
+    <div class="acc-login-btn" style="margin:18px 20px 0;${state === 'sent' ? 'color:#888;' : ''}" onclick="${btn[2]}"><i class="fas ${btn[1]}"></i> ${btn[0]}</div>`;
+}
+
+function startChatFromProfile(uid) { openChat(chatIdFor(myUid(), uid), uid); }
+
+async function sendMsgRequest(uid) {
+  const db = fsdb(), me = myUid();
+  if (!db || !me) { showToast('سجّل الدخول أولاً'); return; }
+  try {
+    await db.collection('requests').doc(me + '_' + uid).set({ from: me, to: uid, status: 'pending', at: firebase.firestore.FieldValue.serverTimestamp() });
+    showToast('تم إرسال طلب المراسلة');
+    const d = await getUserDoc(uid); if (d) renderUserProfile(uid, d, 'sent');
+  } catch (e) { showToast('تعذّر إرسال الطلب'); }
+}
+
+async function acceptMsgRequest(fromUid, fromProfile) {
+  const db = fsdb(), me = myUid();
+  if (!db || !me) return;
+  const FV = firebase.firestore.FieldValue, batch = db.batch();
+  batch.update(db.collection('requests').doc(fromUid + '_' + me), { status: 'accepted' });
+  batch.set(db.collection('chats').doc(chatIdFor(me, fromUid)), {
+    members: [me, fromUid].sort(), lastMessage: 'تم قبول طلب المراسلة', lastFrom: me, lastAt: FV.serverTimestamp(),
+    unread: { [fromUid]: FV.increment(1), [me]: 0 }
+  }, { merge: true });
+  try {
+    await batch.commit();
+    showToast('تم قبول الطلب');
+    if (fromProfile) { const d = await getUserDoc(fromUid); if (d) renderUserProfile(fromUid, d, 'open'); }
+  } catch (e) { showToast('تعذّر قبول الطلب'); }
+}
+
+async function dismissMsgRequest(fromUid) {
+  const db = fsdb(), me = myUid();
+  if (!db || !me) return;
+  try { await db.collection('requests').doc(fromUid + '_' + me).delete(); } catch (e) { showToast('تعذّر الحذف'); }
+}
+
+function startReqListener() {
+  const db = fsdb(), uid = myUid();
+  if (!db || !uid) return;
+  if (_reqUnsub) { _reqUnsub(); _reqUnsub = null; }
+  _reqUnsub = db.collection('requests').where('to', '==', uid).onSnapshot(async snap => {
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })).filter(r => r.status === 'pending');
+    list.sort((a, b) => tsMillis(b.at) - tsMillis(a.at));
+    await Promise.all(list.map(async r => { r.u = await getUserDoc(r.from); }));
+    _reqIn = list;
+    renderNotifications();
+  }, () => {});
+}
+
+function renderNotifications() {
+  const box = document.getElementById('notifList');
+  const badge = document.getElementById('bellBadge');
+  if (badge) { badge.textContent = _reqIn.length > 9 ? '9+' : _reqIn.length; badge.style.display = _reqIn.length ? 'flex' : 'none'; }
+  if (!box) return;
+  if (!_reqIn.length) { box.innerHTML = '<div class="empty-state"><i class="fas fa-bell"></i><p>لا توجد إشعارات حالياً</p></div>'; return; }
+  box.innerHTML = '<div class="acc-group">' + _reqIn.map(r => {
+    const u = r.u || { name: 'مستخدم', photo: '', user: '' };
+    return `<div class="msg-row" onclick="openUserProfile('${escHtml(r.from)}')">
+      <div class="msg-av">${avatarHTML(u)}</div>
+      <span class="msg-name">${escHtml(u.name)}<span class="msg-last">يريد مراسلتك</span></span>
+      <span class="nm-go" onclick="event.stopPropagation();acceptMsgRequest('${escHtml(r.from)}')">تأكيد</span>
+      <i class="fas fa-times" style="color:#666;padding:6px;" onclick="event.stopPropagation();dismissMsgRequest('${escHtml(r.from)}')"></i>
+    </div>`;
+  }).join('') + '</div>';
 }
 
 // ---------- شاشة المحادثة ----------
@@ -2338,6 +2447,7 @@ function openEditProfile() {
   document.getElementById('editUser').value = p.user || '';
   document.getElementById('editBio').value = p.bio || '';
   document.getElementById('editLink').value = p.link || '';
+  document.getElementById('editMsgMode').value = p.msgMode === 'open' ? 'open' : 'request';
   document.getElementById('editAvatar').innerHTML = avatarHTML(p);
   document.getElementById('editProfileModal').style.display = 'flex';
 }
@@ -2362,7 +2472,7 @@ async function submitEditProfile() {
     try { await claimUsername(db, p.uid, user, p.user); }
     catch (e) { showToast(e.message === 'taken' ? 'اسم المستخدم مستخدم، اختر اسماً آخر' : 'تعذّر حفظ اسم المستخدم، تحقق من الاتصال'); return; }
   }
-  Object.assign(p, { name, user, bio, link });
+  Object.assign(p, { name, user, bio, link, msgMode: document.getElementById('editMsgMode').value });
   saveUserProfileData(p);
   pushProfileToServer();
   closeEditProfile();
