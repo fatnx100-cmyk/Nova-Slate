@@ -306,9 +306,9 @@ input:checked + .slider:before{transform:translateX(-20px);}
 .fr{position:absolute;inset:0;pointer-events:none;z-index:3;}
 .fr *{box-sizing:border-box;}
 .fr .a{position:absolute;}
-.fr-cell{display:flex;flex-direction:column;align-items:center;gap:22px;padding:30px 0 12px;border-radius:18px;cursor:pointer;border:1px solid transparent;color:#999;font-size:14px;}
+.fr-cell{display:flex;flex-direction:column;align-items:center;gap:46px;padding:34px 0 14px;border-radius:18px;cursor:pointer;border:1px solid transparent;color:#999;font-size:14px;}
 .fr-cell.on{background:rgba(var(--accent-rgb),0.18);border-color:rgba(var(--accent-rgb),0.55);color:var(--accent);font-weight:bold;}
-.fr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+.fr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
 .ringm{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));}
 @keyframes frSpin{to{transform:rotate(360deg)}}
 @keyframes frSpinR{to{transform:rotate(-360deg)}}
@@ -317,6 +317,17 @@ input:checked + .slider:before{transform:translateX(-20px);}
 @keyframes frRise{0%{opacity:0;transform:translateY(0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--s)*-.42)) scale(.2)}}
 @keyframes frTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 @keyframes frDash{to{stroke-dashoffset:-60}}
+@keyframes frStem{0%{transform:scaleY(.12)}58%{transform:scaleY(1)}68%{transform:scaleY(1)}74%{transform:scaleY(.12)}100%{transform:scaleY(.12)}}
+@keyframes frDrop{0%,66%{opacity:0;transform:translateY(0)}67%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(58px)}}
+@keyframes frPool{0%,100%{transform:scale(1,1)}50%{transform:scale(1.15,1.3)}}
+@keyframes frBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.05)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+.fr .sv{transform-box:fill-box;transform-origin:50% 0;}
+@keyframes frSuck{0%{opacity:0;transform:translate(0,0) scale(1)}25%{opacity:1}100%{opacity:0;transform:translate(calc(var(--s)*var(--tx)),calc(var(--s)*var(--ty))) scale(.15)}}
+@keyframes frBlink{0%,42%,50%,100%{opacity:1;transform:scaleY(1)}46%{opacity:.3;transform:scaleY(.1)}}
+@keyframes frSwing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes frFlap{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(11deg)}}
+@keyframes frRipple{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes frSmoke{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:.85;transform:scale(1.15)}}
 @keyframes frFlick{0%,100%{opacity:1}8%{opacity:.4}14%{opacity:1}50%{opacity:.85}56%{opacity:.3}60%{opacity:1}}
 .fr-av{width:58px;height:58px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;overflow:hidden;}
 .fr-av img{width:100%;height:100%;object-fit:cover;}
@@ -689,7 +700,7 @@ input:checked + .slider:before{transform:translateX(-20px);}
       <label class="switch"><input type="checkbox" id="reminderToggle" onchange="toggleReminder(this)"><span class="slider round"></span></label>
     </div>
 <div class="sr">
-      <div class="sri"><i class="fas fa-futbol"></i><span class="nav-lbl">المباريات</span></div>
+      <div class="sri"><i class="fas fa-futbol"></i></div>
       <div class="srt">
         <span class="srl">تذكير المباريات</span>
         <span class="srd">إشعار قبل المباراة بـ15 دقيقة</span>
@@ -984,7 +995,7 @@ input:checked + .slider:before{transform:translateX(-20px);}
   <div class="nav-indicator" id="navIndicator"></div>
   <div class="nav-item active" onclick="showPage('home', this)"><i class="fas fa-home"></i><span class="nav-lbl">الرئيسية</span></div>
   <div class="nav-item" onclick="showPage('movies', this)"><i class="fas fa-film"></i><span class="nav-lbl">الأفلام</span></div>
-  <div class="nav-item" onclick="showPage('matches', this)"><i class="fas fa-futbol"></i></div>
+  <div class="nav-item" onclick="showPage('matches', this)"><i class="fas fa-futbol"></i><span class="nav-lbl">المباريات</span></div>
   <div class="nav-item" onclick="showPage('account', this)"><i class="fas fa-user"></i><span class="nav-lbl">حسابي</span></div>
 </div>
 
@@ -1515,10 +1526,18 @@ function showPage(pageId, element) {
   document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
   document.getElementById(pageId).classList.add('active');
   document.getElementById(pageId).style.display = 'block';
-  if (element) { document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); element.classList.add('active'); moveNavIndicator(element); }
   const _nv = document.querySelector('.bottom-nav'), _wasHidden = getComputedStyle(_nv).display === 'none';
   _nv.style.display = mainPages.includes(pageId) ? 'flex' : 'none';
-  if (element && mainPages.includes(pageId) && _wasHidden) moveNavIndicator(element, true);
+  if (mainPages.includes(pageId)) {
+    let el = element;
+    if (!el) el = Array.from(document.querySelectorAll('.nav-item')).find(n => (n.getAttribute('onclick') || '').includes("'" + pageId + "'"));
+    if (el) {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i === el));
+      moveNavIndicator(el, _wasHidden || !element);
+      clearTimeout(window._navFix);
+      window._navFix = setTimeout(() => moveNavIndicator(document.querySelector('.nav-item.active'), true), 420);
+    }
+  }
   if (seriesData[pageId]) {
     const d = seriesData[pageId];
     _currentSeriesContext = { pageId, kind:'local', id:pageId, title:d.title, poster:(d.tmdbPoster || d.img), tmdbId: d.tmdbId || null };
@@ -2315,20 +2334,68 @@ function twinkles(n, ch, size, color) {
   for (let i = 0; i < n; i++) { const [x, y] = pt(rnd(0, 360), rnd(54, 66)); o += `<div class="a" style="left:${x}%;top:${y}%;font-size:calc(var(--s)*${size});color:${color};margin:calc(var(--s)*${-size / 2});line-height:1;text-shadow:0 0 6px ${color};animation:frTw ${rnd(1.2, 2.6).toFixed(2)}s ease-in-out ${rnd(0, 2).toFixed(2)}s infinite;">${ch}</div>`; }
   return o;
 }
+function jagPath(R, A) {
+  let d = ''; const N = 96;
+  for (let i = 0; i <= N; i++) { const t = i / N * 2 * Math.PI, r = R + (i % N === 0 ? 0 : rnd(-A, A)); d += (i ? 'L' : 'M') + (r * Math.cos(t)).toFixed(1) + ' ' + (r * Math.sin(t)).toFixed(1); }
+  return d + 'Z';
+}
+function electricSvg() {
+  const v1 = [], v2 = []; for (let k = 0; k < 6; k++) { v1.push(jagPath(47, 4)); v2.push(jagPath(50, 5)); }
+  return `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;filter:drop-shadow(0 0 3px #7df9ff) drop-shadow(0 0 8px #3a7bff);"><circle r="44.5" fill="none" stroke="#3a7bff" stroke-width="2.5" opacity=".55"/>
+    <path fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"><animate attributeName="d" dur=".7s" repeatCount="indefinite" calcMode="discrete" values="${v1.join(';')}"/></path>
+    <path fill="none" stroke="#8fe9ff" stroke-width=".8" stroke-linejoin="round"><animate attributeName="d" dur=".9s" repeatCount="indefinite" calcMode="discrete" values="${v2.join(';')}"/></path></svg>`;
+}
+function bloodSvg() {
+  const R = 44, half1 = `M0 ${-R} A${R} ${R} 0 0 1 0 ${R}`, half2 = `M0 ${-R} A${R} ${R} 0 0 0 0 ${R}`;
+  const L = Math.PI * R;
+  const flow = (p, dash, dur, delay, w, col) => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash} ${(L - dash).toFixed(1)}"><animate attributeName="stroke-dashoffset" from="0" to="${-L.toFixed(1)}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/></path>`;
+  let drips = '';
+  [[-13, 3.4, 0], [1, 4.2, 1.15], [14, 3.2, 2.1]].forEach(([x, D, dl], i) => {
+    const y = Math.sqrt(R * R - x * x) - 0.5, du = (3.6 + i * 0.5).toFixed(1);
+    drips += `<g transform="translate(${x} ${y.toFixed(1)})"><g class="sv" style="animation:frStem ${du}s ease-in-out ${dl}s infinite;"><rect x="-1.5" y="0" width="3" height="9" fill="#b3001b"/><circle cx="0" cy="10" r="3.1" fill="#d4122f"/><circle cx="-.9" cy="9" r="1" fill="#ff8a98" opacity=".8"/></g>
+      <circle cx="0" cy="10" r="2.7" fill="#c4001d" style="opacity:0;animation:frDrop ${du}s cubic-bezier(.5,0,.9,.55) ${dl}s infinite;"/></g>`;
+  });
+  return `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;">
+    <defs><filter id="bgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#bgl)">
+      <circle r="${R}" fill="none" stroke="#7a0012" stroke-width="5.5"/>
+      <circle r="${R}" fill="none" stroke="#e3122f" stroke-width="3.2" style="animation:frGlow 2.4s ease-in-out infinite"/>
+      ${flow(half1, 34, 3.2, 0, 4.4, '#ff4d63')}${flow(half1, 18, 2.2, 1.2, 3, '#ff9aa6')}
+      ${flow(half2, 34, 3.6, .8, 4.4, '#ff4d63')}${flow(half2, 18, 2.4, 2, 3, '#ff9aa6')}
+      <ellipse class="sv" cx="0" cy="${R + 1.2}" rx="9" ry="3.6" fill="#c4001d" style="transform-origin:50% 0;animation:frPool 1.8s ease-in-out infinite"/>
+      ${drips}
+    </g></svg>`;
+}
+function snakeSvg() {
+  const R = 46, L = 2 * Math.PI * R;
+  return `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;filter:drop-shadow(0 0 4px #3dff8a);"><circle r="${R}" fill="none" stroke="#0c5a2b" stroke-width="2"/>
+    <circle r="${R}" fill="none" stroke="#2ee66f" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L * .32).toFixed(1)} ${(L * .68).toFixed(1)}"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5s" repeatCount="indefinite"/></circle>
+    <circle r="${R}" fill="none" stroke="#b6ffd0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${(L * .32).toFixed(1)} ${(L * .68).toFixed(1)}" stroke-dashoffset="-1"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5s" repeatCount="indefinite"/></circle></svg>`;
+}
 const FRAMES = [
-  ['blood', 'دم', () => glowRing('#c4001d', .05, 4, .2) + fallers(9, 'radial-gradient(circle at 35% 30%,#ff6a7c,#b00020 70%)', .06, .11, .95, 0, 2.0, 3.8)],
-  ['wave', 'موج', () => waveSvg(47, 2.6, 14, '#38d6ff', 1.6, 6, false, true) + waveSvg(54, 1.6, 10, '#c9f2ff', .5, 7, true, false)],
-  ['wave2', 'موج وردي', () => waveSvg(47, 2.8, 12, '#ff4fd8', 1.6, 5, true, true) + waveSvg(54, 1.8, 16, '#ffd1f4', .5, 8, false, false)],
-  ['fire', 'نار', () => glowRing('#ff6a00', .045, 4, .22) + risers(14, '🔥', .16, '#ff8a00', 1.3, 2.4, 0, 360)],
-  ['ice', 'جليد', () => glowRing('#8be3ff', .04, 4, .18) + fallers(10, 'radial-gradient(circle at 35% 30%,#fff,#7fd8ff 70%)', .04, .05, .9, 0, 2.2, 4) + twinkles(6, '✦', .09, '#d8f6ff')],
-  ['neon', 'نيون', () => conicRing('#ff2bd6,#22d3ee,#7c3aed,#ff2bd6', 4, .05, 3.2, true)],
-  ['gold', 'ذهب', () => conicRing('#fff3b0,#d4a017,#7a4a00,#ffe27a,#d4a017,#fff3b0', 4, .05, 5, true) + twinkles(5, '✦', .1, '#ffe27a')],
-  ['rainbow', 'قوس قزح', () => conicRing('red,orange,yellow,lime,cyan,blue,magenta,red', 4, .045, 4, true)],
-  ['electric', 'كهرباء', () => `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;animation:frFlick 1.6s infinite;filter:drop-shadow(0 0 4px #7df9ff) drop-shadow(0 0 9px #3aa0ff);"><circle r="47" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 5 9 4" style="animation:frDash 1.2s linear infinite"/><circle r="50.5" fill="none" stroke="#6fd3ff" stroke-width=".9" stroke-dasharray="14 7" style="animation:frDash 2s linear infinite reverse"/></svg>`],
-  ['stars', 'نجوم', () => glowRing('#8b5cf6', .035, 4, .15) + `<div class="a" style="inset:0;animation:frSpin 9s linear infinite;">${twinkles(5, '★', .1, '#e9d5ff')}</div>`],
-  ['toxic', 'سم', () => glowRing('#39ff14', .04, 4, .2) + risers(10, '○', .1, '#b6ff9e', 1.6, 3, 20, 160)],
-  ['hearts', 'قلوب', () => glowRing('#ff4d8d', .04, 4, .15) + risers(9, '♥', .13, '#ff7aa8', 1.8, 3, 180, 360)],
-  ['comet', 'مذنّب', () => `<div class="a" style="inset:-4%;border-radius:50%;animation:frSpin 2.4s linear infinite;"><div class="a ringm" style="inset:0;--w:calc(var(--s)*.045);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#4cc9ff 100%);filter:drop-shadow(0 0 6px #4cc9ff);"></div></div><div class="a" style="inset:-4%;border-radius:50%;border:1px solid rgba(76,201,255,.25);"></div>`]
+  ['blood', 'دم', () => bloodSvg()],
+  ['wave', 'موج', () => conicRing('#0e7490,#38d6ff,#0e7490', 7, .02, 6, false) + waveSvg(47, 3.4, 14, '#38d6ff', 2.2, 6, false, true) + waveSvg(53.5, 2.2, 10, '#c9f2ff', .7, 7, true, false) + waveSvg(57, 1.4, 18, '#7ee7ff', .4, 9, false, false)],
+  ['wave2', 'موج وردي', () => waveSvg(47, 3.6, 12, '#ff4fd8', 2.2, 5, true, true) + waveSvg(53.5, 2.4, 16, '#ffd1f4', .7, 8, false, false) + waveSvg(57, 1.4, 9, '#ff9be9', .4, 6, true, false)],
+  ['fire', 'نار', () => conicRing('#ff2a00,#ffb300,#fff2a0,#ff6a00,#ff2a00', 5, .06, 2.6, true) + risers(20, '🔥', .2, '#ff8a00', 1.2, 2.2, 0, 360) + risers(10, '•', .12, '#ffd36a', 1.4, 2.6, 0, 360)],
+  ['ice', 'جليد', () => conicRing('#bff3ff,#3bb8ff,#e8fbff,#7fd8ff,#bff3ff', 5, .06, 7, true) + fallers(14, 'radial-gradient(circle at 35% 30%,#fff,#7fd8ff 70%)', .055, .065, 1.0, 0, 2.2, 4) + twinkles(8, '❄', .13, '#e8fbff')],
+  ['neon', 'نيون', () => conicRing('#ff2bd6,#22d3ee,#7c3aed,#ff2bd6', 5, .07, 3.2, true) + `<div class="a" style="inset:-13%;border-radius:50%;border:1px solid #ff6be6;box-shadow:0 0 10px #ff2bd6;animation:frGlow 1.6s ease-in-out infinite;"></div>`],
+  ['gold', 'ذهب', () => conicRing('#fff3b0,#d4a017,#7a4a00,#ffe27a,#d4a017,#fff3b0', 5, .07, 5, true) + `<div class="a" style="inset:-12%;animation:frSpinR 8s linear infinite;">${twinkles(6, '✦', .14, '#ffe27a')}</div>`],
+  ['royal', 'ملكي', () => conicRing('#ffe27a,#b8860b,#fff3b0,#b8860b,#ffe27a', 5, .06, 7, true) + conicRing('#8b5cf6,#ff4fd8,#8b5cf6', 12, .015, 5, false) + `<div class="a" style="left:50%;top:-20%;font-size:calc(var(--s)*.3);margin-left:calc(var(--s)*-.15);line-height:1;filter:drop-shadow(0 0 6px #ffd24a);animation:frBeat 2.4s ease-in-out infinite;">👑</div>` + twinkles(5, '✦', .12, '#fff3b0')],
+  ['rainbow', 'قوس قزح', () => conicRing('red,orange,yellow,lime,cyan,blue,magenta,red', 5, .07, 4, true) + conicRing('magenta,blue,cyan,lime,yellow,orange,red,magenta', 13, .015, 6, false)],
+  ['electric', 'كهرباء', () => electricSvg()],
+  ['stars', 'نجوم', () => conicRing('#6d28d9,#c4b5fd,#6d28d9', 5, .05, 8, true) + `<div class="a" style="inset:-4%;animation:frSpin 9s linear infinite;">${twinkles(5, '★', .15, '#f3e8ff')}</div><div class="a" style="inset:0;animation:frSpinR 14s linear infinite;">${twinkles(6, '✦', .12, '#c4b5fd')}</div>`],
+  ['toxic', 'سم', () => conicRing('#1a7a00,#39ff14,#b6ff9e,#39ff14,#1a7a00', 5, .06, 5, true) + risers(14, '○', .16, '#b6ff9e', 1.6, 3, 0, 360)],
+  ['hearts', 'قلوب', () => `<div class="a" style="inset:0;animation:frBeat 1.6s ease-in-out infinite;">${conicRing('#ff2d7a,#ffb3d1,#ff2d7a', 5, .06, 6, true)}</div>` + risers(12, '♥', .2, '#ff7aa8', 1.8, 3.2, 0, 360)],
+  ['comet', 'مذنّب', () => [0, 180].map(o => `<div class="a" style="inset:-5%;border-radius:50%;transform:rotate(${o}deg);"><div class="a" style="inset:0;border-radius:50%;animation:frSpin 2.6s linear infinite;"><div class="a ringm" style="inset:0;--w:calc(var(--s)*.06);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 60%,#4cc9ff 100%);filter:drop-shadow(0 0 7px #4cc9ff);"></div></div></div>`).join('') + `<div class="a" style="inset:-5%;border-radius:50%;border:1px solid rgba(76,201,255,.3);"></div>`],
+  ['snake', 'ثعبان', () => snakeSvg()],
+  ['dragon', 'تنين', () => `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;filter:drop-shadow(0 0 5px #ff7a1a);"><circle r="46" fill="none" stroke="#ffb347" stroke-width="6" stroke-dasharray="2.2 1.6" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></circle><circle r="46" fill="none" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="4 3"><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="9s" repeatCount="indefinite"/></circle></svg><div class="a" style="inset:-14%;animation:frSpin 6s linear infinite;"><div class="a" style="left:50%;top:0;font-size:calc(var(--s)*.27);margin:calc(var(--s)*-.13);line-height:1;filter:drop-shadow(0 0 6px #ff6a00);">🐉</div></div>` + risers(10, '🔥', .16, '#ff8a00', 1.2, 2.2, 200, 340)],
+  ['winter', 'شتاء', () => conicRing('#e8f7ff,#9fd8ff,#ffffff,#9fd8ff,#e8f7ff', 5, .05, 9, true) + `<div class="a" style="inset:-7%;border-radius:50%;border:calc(var(--s)*.09) solid transparent;border-top-color:#fff;filter:drop-shadow(0 0 5px #bfe9ff);"></div>` + fallers(18, 'radial-gradient(circle,#fff,#cfeeff 70%)', .05, .05, 1.0, 0, 2.6, 5) + twinkles(6, '❄', .13, '#e8fbff')],
+  ['storm', 'مطر وغيوم', () => glowRing('#3b6bff', .04, 4, .16) + fallers(16, 'linear-gradient(#9cc4ff,#4a7bff)', .022, .075, 1.05, 0, 0.9, 1.6) + `<div class="a" style="left:50%;top:-24%;font-size:calc(var(--s)*.42);margin-left:calc(var(--s)*-.21);line-height:1;filter:drop-shadow(0 0 6px #6d8cff);">☁️</div><div class="a" style="left:50%;top:-8%;font-size:calc(var(--s)*.24);margin-left:calc(var(--s)*-.12);line-height:1;animation:frFlick 2.2s infinite;filter:drop-shadow(0 0 8px #ffe066);">⚡</div>`],
+  ['wings', 'أجنحة', () => [1, -1].map(d => `<svg class="a" viewBox="-60 -60 120 120" style="inset:-20%;width:140%;height:140%;overflow:visible;pointer-events:none;"><g transform="scale(${d} 1)"><g style="transform-origin:-43px 4px;animation:frFlap 2.4s ease-in-out infinite;"><defs><linearGradient id="wg${d > 0 ? 'a' : 'b'}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9fd8ff"/></linearGradient></defs><path d="M-43 6 C-58 -4 -76 -22 -90 -50 C-80 -42 -74 -42 -68 -42 C-74 -32 -68 -28 -62 -28 C-68 -20 -62 -15 -56 -15 C-60 -8 -53 -3 -46 2 Z" fill="url(#wg${d > 0 ? 'a' : 'b'})" stroke="#fff" stroke-width=".6" style="filter:drop-shadow(0 0 4px #bfe9ff)"/></g></g></svg>`).join('') + glowRing('#ffffff', .03, 4, .12)],
+  ['hole', 'ثقب أسود', () => `<div class="a" style="inset:-6%;border-radius:50%;box-shadow:0 0 calc(var(--s)*.25) #000,inset 0 0 calc(var(--s)*.12) #000;"></div>` + conicRing('transparent 0 20%,#7c3aed,#ff8a1f,#fff3b0,transparent 80%', 6, .09, 2.2, true) + Array.from({ length: 14 }, () => { const a = rnd(0, 6.28), [x, y] = pt(a * 57.3, rnd(60, 75)); return `<div class="a" style="left:${x}%;top:${y}%;width:calc(var(--s)*.05);height:calc(var(--s)*.05);border-radius:50%;background:#ffd9a0;box-shadow:0 0 6px #ff9a3a;--tx:${(-Math.cos(a) * .42).toFixed(2)};--ty:${(-Math.sin(a) * .42).toFixed(2)};opacity:0;animation:frSuck ${rnd(1.6, 3).toFixed(2)}s ease-in ${rnd(0, 3).toFixed(2)}s infinite;"></div>`; }).join('')],
+  ['horror', 'رعب', () => Array.from({ length: 7 }, (_, i) => { const [x, y] = pt(i * 51, 54); return `<div class="a" style="left:${x}%;top:${y}%;width:calc(var(--s)*.42);height:calc(var(--s)*.42);margin:calc(var(--s)*-.21);border-radius:50%;background:radial-gradient(circle,rgba(70,0,90,.85),transparent 70%);filter:blur(3px);animation:frSmoke ${rnd(2.4, 4).toFixed(1)}s ease-in-out ${rnd(0, 2).toFixed(1)}s infinite;"></div>`; }).join('') + glowRing('#7a0b16', .03, 5, .14) + [[-50, 52], [35, 60], [140, 54], [220, 58]].map(([ang, r]) => { const [x, y] = pt(ang, r); return `<div class="a" style="left:${x}%;top:${y}%;animation:frBlink ${rnd(3, 5).toFixed(1)}s infinite ${rnd(0, 2).toFixed(1)}s;"><i class="a" style="left:calc(var(--s)*-.07);top:0;width:calc(var(--s)*.05);height:calc(var(--s)*.028);border-radius:50%;background:#ff1a1a;box-shadow:0 0 7px #f00;"></i><i class="a" style="left:calc(var(--s)*.02);top:0;width:calc(var(--s)*.05);height:calc(var(--s)*.028);border-radius:50%;background:#ff1a1a;box-shadow:0 0 7px #f00;"></i></div>`; }).join('')],
+  ['ramadan', 'رمضان', () => conicRing('#ffe27a,#b8860b,#fff3b0,#b8860b,#ffe27a', 5, .05, 8, true) + `<div class="a" style="left:50%;top:-22%;font-size:calc(var(--s)*.3);margin-left:calc(var(--s)*-.15);line-height:1;filter:drop-shadow(0 0 7px #ffe27a);animation:frBeat 3s ease-in-out infinite;">🌙</div>` + [[-2, 58], [100, 58]].map(([l, ...r]) => `<div class="a" style="left:${l === -2 ? '-14%' : '88%'};top:38%;width:calc(var(--s)*.26);height:calc(var(--s)*.4);transform-origin:50% 0;animation:frSwing ${l === -2 ? 3.2 : 3.8}s ease-in-out infinite;"><i class="a" style="left:50%;top:calc(var(--s)*-.16);width:1px;height:calc(var(--s)*.16);background:#e9c46a;"></i><span class="a" style="left:0;top:0;font-size:calc(var(--s)*.26);line-height:1;filter:drop-shadow(0 0 6px #ffb347);">🏮</span></div>`).join('') + twinkles(6, '✦', .12, '#fff3b0')],
+  ['pulse', 'لون التطبيق', () => `<div class="a" style="inset:-5%;border-radius:50%;border:calc(var(--s)*.05) solid var(--accent);box-shadow:0 0 calc(var(--s)*.18) var(--accent),inset 0 0 calc(var(--s)*.1) var(--accent);animation:frGlow 1.8s ease-in-out infinite;"></div>` + [0, .9].map(d => `<div class="a" style="inset:-5%;border-radius:50%;border:2px solid var(--accent);animation:frRipple 2.2s ease-out ${d}s infinite;"></div>`).join('')]
 ];
 function frameInfo(id) { const f = FRAMES.find(x => x[0] === id); return f ? { f } : null; }
 function frameOverlay(id, size) {
@@ -2349,7 +2416,7 @@ function renderFrames() {
   if (!p) { box.innerHTML = ''; return; }
   const cur = p.frame || '';
   box.innerHTML = `<div class="sg" style="margin-top:14px;"><div class="sr" onclick="setFrame('')"><div class="sri"><i class="fas fa-ban"></i></div><span class="srl">بدون إطار</span>${cur ? '' : '<i class="fas fa-check" style="color:var(--accent);"></i>'}</div></div>
-    <div class="fr-grid">${FRAMES.map(f => `<div class="fr-cell ${cur === f[0] ? 'on' : ''}" onclick="setFrame('${f[0]}')">${framedAvatar(Object.assign({}, p, { frame: f[0] }), 64)}<span>${f[1]}</span></div>`).join('')}</div>`;
+    <div class="fr-grid">${FRAMES.map(f => `<div class="fr-cell ${cur === f[0] ? 'on' : ''}" onclick="setFrame('${f[0]}')">${framedAvatar(Object.assign({}, p, { frame: f[0] }), 72)}<span>${f[1]}</span></div>`).join('')}</div>`;
 }
 
 // ---------- الحضور (متصل / آخر ظهور) ----------
