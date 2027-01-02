@@ -26,11 +26,24 @@ body.font-size-small{--fs-scale:0.85;}
 body.font-size-medium{--fs-scale:1;}
 body.font-size-large{--fs-scale:1.2;}
 
-.splash{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;overflow:hidden;background-color:#000;transition:opacity .5s ease;}
-.splash-bg{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;z-index:-1;filter:brightness(0.3);opacity:0;transition:opacity 1s ease;}
-.splash img{width:150px;margin-bottom:20px;opacity:0;transition:opacity 1.5s,box-shadow .5s ease;}
-.splash img.glow{box-shadow:0 0 30px 10px rgba(255,111,97,0.7);border-radius:20px;opacity:1;}
-.splash h1{font-size:calc(28px * var(--fs-scale, 1));color:#ff6f61;opacity:0;transition:opacity 2s ease;}
+.splash{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;overflow:hidden;background-color:#000;transition:opacity .6s ease;}
+.sp-wall{position:absolute;inset:-4% -4%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;transform:rotate(-6deg) scale(1.15);transition:filter 1.2s ease,opacity 1.2s ease;}
+.sp-wall.dim{filter:brightness(.22) blur(3px);}
+.sp-tile{border-radius:12px;background:linear-gradient(160deg,#2a2a2a,#121212);background-size:cover;background-position:center;opacity:0;transform:scale(.85);transition:opacity .7s ease,transform .7s ease;}
+.sp-tile.on{opacity:1;transform:scale(1);}
+.sp-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.15),rgba(0,0,0,.75));}
+.sp-logo{position:relative;width:min(46vw,190px);height:auto;overflow:visible;}
+.sp-logo .draw{fill:rgba(255,255,255,0);stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;}
+.sp-logo.go .draw{animation:spDraw 1.7s ease forwards,spFill .8s ease 1.5s forwards;}
+.sp-logo .tri{opacity:0;transform-box:fill-box;transform-origin:0 100%;transform:scale(.3);fill:#ff3d5e;filter:drop-shadow(0 0 10px rgba(255,61,94,.8));}
+.sp-logo.go .tri{animation:spPop .7s cubic-bezier(.3,1.6,.5,1) 2.3s forwards;}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spFill{to{fill:#f2f2f2;stroke:#f2f2f2}}
+@keyframes spPop{to{opacity:1;transform:scale(1)}}
+.sp-text{position:relative;margin-top:26px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;}
+.sp-text.on{opacity:1;transform:none;}
+.sp-text h1{font-size:calc(30px * var(--fs-scale,1));color:#fff;letter-spacing:3px;margin:0 0 8px;}
+.sp-text p{font-size:calc(15px * var(--fs-scale,1));color:#cfcfcf;margin:0;}
 
 .page{display:none;padding:20px;padding-bottom:100px;opacity:0;transform:translateY(15px);transition:0.3s;}
 .page.active{display:block;opacity:1;transform:translateY(0);}
@@ -457,10 +470,14 @@ input:checked + .slider:before{transform:translateX(-20px);}
 </head>
 <body>
 
-<div class="splash" id="splash">
-  <div class="splash-bg" id="splash-bg"></div>
-  <img id="logo" src="https://iili.io/FyerFou.png" alt="Logo"/>
-  <h1 id="splashText">Nova Slate</h1>
+<div class="splash" id="splash" onclick="window._skipSplash && window._skipSplash()">
+  <div class="sp-wall" id="spWall"></div>
+  <div class="sp-shade"></div>
+  <svg class="sp-logo" id="spLogo" viewBox="132 132 252 246" aria-label="Nova Slate">
+    <path class="draw" pathLength="1" d="M140 148 L145 145 L200 145 L210 149 L372 358 L370 365 L359 367 L297 366 L209 256 L205 261 L204 364 L202 366 L143 366 L140 362 Z"/>
+    <path class="tri" d="M271 143 L371 142 L374 144 L375 254 L372 258 L363 259 L356 253 L270 146 Z"/>
+  </svg>
+  <div class="sp-text" id="spText"><h1>Nova Slate</h1><p>مرحباً بكم، ومشاهدة ممتعة</p></div>
 </div>
 
 <div id="home" class="page active">
@@ -1719,9 +1736,6 @@ function selectPart(seasonNum, episodeCount) {
 //  SPLASH
 // ============================================================
 window.onload = function() {
-  let bg   = document.getElementById('splash-bg');
-  let logo = document.getElementById('logo');
-  let text = document.getElementById('splashText');
   const savedDeviceMode = localStorage.getItem('deviceTypeMode') || 'portrait';
   applyDeviceTypeMode(savedDeviceMode);
   const deviceLabels = { portrait: 'هاتف', landscape: 'تلفاز' };
@@ -1732,26 +1746,42 @@ window.onload = function() {
   applyTheme();
   applyFontSize(localStorage.getItem('appFontSize') || 'medium');
   initNavIndicator();
-  setTimeout(() => {
-    bg.style.backgroundImage = 'url(https://iili.io/FyerFou.png)';
-    bg.style.opacity = '1';
-    logo.classList.add('glow');
-    setTimeout(() => { text.style.opacity = 1; }, 500);
+
+  // ---- شاشة البداية: جدار مربعات مسلسلات ثم رسم الشعار ----
+  const wall = document.getElementById('spWall'), logo = document.getElementById('spLogo'), txt = document.getElementById('spText');
+  const land = window.innerWidth > window.innerHeight;
+  wall.style.gridTemplateColumns = 'repeat(' + (land ? 8 : 4) + ',1fr)';
+  const N = land ? 16 : 16, tiles = [];
+  for (let i = 0; i < N; i++) { const t = document.createElement('div'); t.className = 'sp-tile'; t.style.aspectRatio = '2/3'; wall.appendChild(t); tiles.push(t); }
+  tiles.map((t, i) => [t, Math.random()]).sort((x, y) => x[1] - y[1]).forEach(([t], i) => setTimeout(() => t.classList.add('on'), 150 + i * 110));
+  (async () => {
+    try {
+      const r = await fetch('https://api.themoviedb.org/3/trending/all/week?api_key=' + TMDB_API_KEY + '&language=ar');
+      const j = await r.json();
+      (j.results || []).filter(x => x.poster_path).slice(0, N).forEach((x, i) => { tiles[i].style.backgroundImage = 'url(https://image.tmdb.org/t/p/w342' + x.poster_path + ')'; });
+    } catch (e) {}
+  })();
+  let finished = false;
+  function finishSplash() {
+    if (finished) return; finished = true;
+    const sp = document.getElementById('splash');
+    sp.style.opacity = '0';
     setTimeout(() => {
-      document.getElementById('splash').style.opacity = '0';
-      setTimeout(() => {
-        document.getElementById('splash').style.display = 'none';
-        document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; });
-        document.getElementById('home').classList.add('active');
-        document.getElementById('home').style.display = 'block';
-        document.querySelector('.bottom-nav').style.display = 'flex';
-        initNavIndicator();
-        initHomePage();
-        renderAccountProfile();
-        initFirebase();
-      }, 500);
-    }, 3000);
-  }, 500);
+      sp.style.display = 'none';
+      document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; });
+      document.getElementById('home').classList.add('active');
+      document.getElementById('home').style.display = 'block';
+      document.querySelector('.bottom-nav').style.display = 'flex';
+      initNavIndicator();
+      initHomePage();
+      renderAccountProfile();
+      initFirebase();
+    }, 600);
+  }
+  window._skipSplash = finishSplash;
+  setTimeout(() => { wall.classList.add('dim'); logo.classList.add('go'); }, 2300);
+  setTimeout(() => { txt.classList.add('on'); }, 4700);
+  setTimeout(finishSplash, 7000);
 
   initSettingsToggles();
 
